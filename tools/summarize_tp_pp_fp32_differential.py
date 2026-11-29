@@ -178,6 +178,7 @@ def summarize_rank_reports(reports, *, data_parallel_size=None, bundle_bytes=Non
         "runtime_constants_sha256",
         "seed",
         "fingerprint_version",
+        "fingerprint_profile",
         "prepared_input_hashes",
         "reference_prediction_counts",
         "microbatches_per_dp_replica",
@@ -204,8 +205,12 @@ def summarize_rank_reports(reports, *, data_parallel_size=None, bundle_bytes=Non
     input_hashes = header["prepared_input_hashes"]
     prediction_counts = header["reference_prediction_counts"]
     fingerprint_version = header["fingerprint_version"]
-    if fingerprint_version is not None and (type(fingerprint_version) is not int or fingerprint_version not in (1, 2)):
+    if fingerprint_version is not None and (
+        type(fingerprint_version) is not int or fingerprint_version not in (1, 2, 3)
+    ):
         raise ValueError("Unsupported fingerprint version")
+    if fingerprint_version == 3 and header["fingerprint_profile"] != "full":
+        raise ValueError("Version 3 requires full fingerprint profile")
     coordinates = None
     if bundle_bytes is not None or input_hashes is not None:
         coordinates = parallel_coordinates(reports, pp, tp, dp)
@@ -398,7 +403,7 @@ def summarize_rank_reports(reports, *, data_parallel_size=None, bundle_bytes=Non
                     "prediction_checks": len(outputs),
                     "failed_prediction_checks": output_proofs.count("failed"),
                     "logical_slot_coverage_status": verdict(
-                        False, input_hashes is not None and fingerprint_version == 2
+                        False, input_hashes is not None and fingerprint_version == 3
                     ),
                     "loss_check_status": verdict(bool(failed_losses), loss_covered),
                     "loss_checks": len(loss_checks),

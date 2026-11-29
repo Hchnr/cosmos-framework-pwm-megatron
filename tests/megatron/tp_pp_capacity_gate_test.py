@@ -339,7 +339,7 @@ def test_streamed_reference_builder_preserves_telemetry():
     assert '"sample_index": sample_index' in generated
     assert '"rank": dist.get_rank()' in generated
     assert "outputs, slot_losses = [], []" in generated
-    assert '"fingerprint_version": 2' in generated
+    assert '"fingerprint_version": 3' in generated
 
 
 def test_telemetry_builder_rejects_wrong_input_before_writing(tmp_path):
@@ -422,5 +422,5 @@ def test_original_capacity_builder_accepts_current_helper():
 
     source = Path(__file__).with_name("tp_pp_full_source_math.py").read_text()
     generated = transform(source)
-    assert '"fingerprint_version": 2' in generated
+    assert '"fingerprint_version": 3' in generated
     assert "initial_shapes(network, original_capacity=args.original_capacity)" in generated

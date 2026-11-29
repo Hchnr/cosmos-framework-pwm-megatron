@@ -236,7 +236,8 @@ def test_dp2_slot_coverage_and_legacy_loss_reference(reports, dp2_bundle):
         replica = row["parallel_ranks"]["dp"]
         row.update(
             prepared_input_hashes=hashes,
-            fingerprint_version=2,
+            fingerprint_version=3,
+            fingerprint_profile="full",
             microbatches_per_dp_replica=1,
             reference_prediction_counts=[[{"vision": 1}, {"vision": 1}] for _ in range(3)],
             consumed_slots=[
@@ -258,7 +259,8 @@ def test_dp2_slot_coverage_and_legacy_loss_reference(reports, dp2_bundle):
     legacy = summarize_rank_reports(reports, bundle_bytes=dp2_bundle)
     assert legacy["updates"][0]["forward"]["logical_slot_coverage_status"] == "unverified"
     for row in reports:
-        row["fingerprint_version"] = 2
+        row["fingerprint_version"] = 3
+        row["fingerprint_profile"] = "full"
     reports[3]["loss_checks"][0].update(reference=2.0, passed=True)
     assert (
         summarize_rank_reports(reports, bundle_bytes=dp2_bundle)["updates"][0]["forward"]["loss_check_status"]
@@ -358,3 +360,15 @@ def test_near_zero_reference_uses_absolute_tolerance(reports):
 def test_negative_norm_cannot_pass(reports):
     reports[0]["norm_checks"][0].update(actual=-1.0, reference=-1.0, passed=True)
     assert summarize_rank_reports(reports)["updates"][0]["optimizer"]["recorded_update_check_status"] == "failed"
+
+
+def test_v3_requires_explicit_full_profile(reports):
+    for row in reports:
+        row["fingerprint_version"] = 3
+        row.pop("fingerprint_profile", None)
+    with pytest.raises(ValueError, match="requires full fingerprint profile"):
+        summarize_rank_reports(reports)
+    for row in reports:
+        row["fingerprint_profile"] = "raw_loader"
+    with pytest.raises(ValueError, match="requires full fingerprint profile"):
+        summarize_rank_reports(reports)

@@ -39,10 +39,13 @@ def test_raw_fingerprints_survive_redistributing_logical_ranks_between_dp_owners
                 for rank in ranks:
                     batch = next(pool)
                     local_id = batch["_cosmos_loader"]["global_id"]
-                    digest = batch_fingerprint(pool.fingerprint_batch(batch))
+                    digest = batch_fingerprint(pool.fingerprint_batch(batch), profile="raw_loader")
+                    timed = copy.deepcopy(pool.fingerprint_batch(batch))
+                    timed["_cosmos_loader"]["timing"] = {"delivery_seconds": 999.0}
+                    assert digest == batch_fingerprint(timed, profile="raw_loader")
                     assert batch["_cosmos_loader"]["global_id"] == local_id
                     if len(ranks) == 4:
-                        assert digest == batch_fingerprint(batch)
+                        assert digest == batch_fingerprint(batch, profile="raw_loader")
                         expected[step, rank] = digest
                     else:
                         assert digest == expected[step, rank]

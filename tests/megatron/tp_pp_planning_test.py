@@ -98,13 +98,17 @@ def test_preflight_then_replay_keeps_samples_augmentations_and_weights(monkeypat
 
 
 def test_raw_fingerprint_ignores_timing_but_detects_changed_pixels():
-    raw = {"video": torch.arange(12, dtype=torch.uint8), "_sample_time": 0.1, "_cosmos_loader": {"timing": 1}}
+    raw = {"video": torch.arange(12, dtype=torch.uint8), "_worker_batch_time": 0.1, "_cosmos_loader": {"timing": 1}}
     same = copy.deepcopy(raw)
-    same["_sample_time"] = 9.0
+    same["_worker_batch_time"] = 9.0
     same["_cosmos_loader"]["timing"] = 20
-    assert planning.batch_fingerprint(raw) == planning.batch_fingerprint(same)
+    assert planning.batch_fingerprint(raw, profile="raw_loader") == planning.batch_fingerprint(
+        same, profile="raw_loader"
+    )
     same["video"][0] = 255
-    assert planning.batch_fingerprint(raw) != planning.batch_fingerprint(same)
+    assert planning.batch_fingerprint(raw, profile="raw_loader") != planning.batch_fingerprint(
+        same, profile="raw_loader"
+    )
     with pytest.raises(TypeError, match="fingerprint"):
         planning.batch_fingerprint({"opaque": object()})
 
@@ -211,7 +215,7 @@ def test_batch_fingerprint_v2_frames_nested_containers_and_preserves_legacy_expl
     assert planning.batch_fingerprint({"a": 1}) != planning.batch_fingerprint({"a": True})
     assert planning.batch_fingerprint(left, version=1) != planning.batch_fingerprint(left)
     with pytest.raises(ValueError, match="Unsupported batch fingerprint version"):
-        planning.batch_fingerprint(left, version=3)
+        planning.batch_fingerprint(left, version=4)
 
 
 def test_batch_fingerprint_v2_includes_tensor_type_shape_and_bytes():
@@ -219,6 +223,94 @@ def test_batch_fingerprint_v2_includes_tensor_type_shape_and_bytes():
     assert planning.batch_fingerprint(values) != planning.batch_fingerprint(values.reshape(1, 2))
     assert planning.batch_fingerprint(values) != planning.batch_fingerprint(values.to(torch.int64))
     assert planning.batch_fingerprint(values) != planning.batch_fingerprint(torch.tensor([1, 3], dtype=torch.int32))
-    assert planning.batch_fingerprint({"timing": 1, "value": values}) == planning.batch_fingerprint(
-        {"timing": 2, "value": values}
+    assert planning.batch_fingerprint(
+        {"_worker_batch_time": 1, "value": values}, profile="raw_loader"
+    ) == planning.batch_fingerprint({"_worker_batch_time": 2, "value": values}, profile="raw_loader")
+
+
+def test_batch_fingerprint_v3_scopes_timing_exemptions_and_keeps_v2():
+    left = {"_cosmos_loader": {"timing": {"seconds": 1}, "source": 7}, "payload": {"timing": "first", "_worker_id": 1}}
+    right = {
+        "_cosmos_loader": {"timing": {"seconds": 2}, "source": 7},
+        "payload": {"timing": "second", "_worker_id": 1},
+    }
+    assert planning.batch_fingerprint(left, version=2) == planning.batch_fingerprint(right, version=2)
+    assert planning.batch_fingerprint(left, version=3, profile="raw_loader") != planning.batch_fingerprint(
+        right, version=3, profile="raw_loader"
     )
+    right["payload"]["timing"] = "first"
+    assert planning.batch_fingerprint(left, version=3, profile="raw_loader") == planning.batch_fingerprint(
+        right, version=3, profile="raw_loader"
+    )
+    right["payload"]["_worker_id"] = 2
+    assert planning.batch_fingerprint(left, version=3, profile="raw_loader") != planning.batch_fingerprint(
+        right, version=3, profile="raw_loader"
+    )
+    assert (
+        planning.batch_fingerprint({"payload": {"timing": "alpha", "value": 1}}, version=2)
+        == "b39e9af099babcf56e11b3df8677481c965a7bd88d15cc795b806233869fdec9"
+    )
+
+
+def test_v3_full_profile_never_drops_fields_and_is_domain_separated():
+    first = {"timing": 1, "_cosmos_loader": {"timing": 2}, "payload": 3}
+    changed = {"timing": 4, "_cosmos_loader": {"timing": 5}, "payload": 3}
+    assert planning.batch_fingerprint(first) != planning.batch_fingerprint(changed)
+    assert planning.batch_fingerprint(first, profile="raw_loader") != planning.batch_fingerprint(
+        changed, profile="raw_loader"
+    )
+    first.pop("timing")
+    changed.pop("timing")
+    assert planning.batch_fingerprint(first, profile="raw_loader") == planning.batch_fingerprint(
+        changed, profile="raw_loader"
+    )
+    assert planning.batch_fingerprint({"payload": 3}) != planning.batch_fingerprint(
+        {"payload": 3}, profile="raw_loader"
+    )
+
+
+def test_prepare_slot_no_preflight_records_v3_raw_profile_and_rejects_wrong_profile():
+    from cosmos_framework.training_backends.megatron_tp_pp.batch import LogicalSlot
+
+    raw = {"logical_data_rank": 0, "dataset_name": "tiny", "packed_sequence": PackedSequence(sample_lens=[1])}
+    slot = LogicalSlot(update=0, micro_step=0, logical_rank=0)
+    preparation = SimpleNamespace(
+        config=SimpleNamespace(
+            vision_gen=False, rectified_flow_training_config=SimpleNamespace(sample_level_loss_averaging=False)
+        ),
+        is_image_batch=lambda _: False,
+        prepare=lambda raw, iteration, *, logical_rank: {"sample_count": 1, "loss_inputs": {"is_image_batch": False}},
+    )
+    rng = SimpleNamespace(activate=lambda _: nullcontext())
+
+    class Loader:
+        def __init__(self):
+            self.committed = False
+
+        def __next__(self):
+            return copy.deepcopy(raw)
+
+        def fingerprint_batch(self, batch):
+            return batch
+
+        def commit_batch(self, batch):
+            self.committed = True
+
+    record = {}
+    loader = Loader()
+    planning.prepare_slot(loader, slot, record, None, None, preparation, rng)
+    assert loader.committed
+    assert record["fingerprint_version"] == 3
+    assert record["fingerprint_profile"] == "raw_loader"
+    assert record["sha256"] == planning.batch_fingerprint(raw, profile="raw_loader")
+
+    for profile in (None, "full"):
+        bad = dict(record)
+        if profile is None:
+            bad.pop("fingerprint_profile")
+        else:
+            bad["fingerprint_profile"] = profile
+        loader = Loader()
+        with pytest.raises(ValueError, match="Native replay changed"):
+            planning.prepare_slot(loader, slot, bad, None, None, preparation, rng)
+        assert not loader.committed
