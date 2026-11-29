@@ -151,3 +151,43 @@ def test_snapshot_copies_isolated_source_without_modifying_base(tmp_path, monkey
     (tmp_path / "manifest.json").write_text("{}")
     with pytest.raises(ValueError, match="requested seed"):
         namespace["tp"](SimpleNamespace(seed=42, reference_dir=tmp_path), None, None, None, None)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("fingerprint_version", None),
+        ("fingerprint_version", 2),
+        ("fingerprint_version", True),
+        ("fingerprint_profile", None),
+        ("fingerprint_profile", "raw_loader"),
+    ],
+)
+def test_native_reference_gate_requires_v3_full(tmp_path, monkeypatch, field, value):
+    manifest = {
+        "passed": True,
+        "seed": coordinator.DIAGNOSTIC_SEED,
+        "original_capacity": True,
+        "gradient_streaming_candidate": True,
+        "clipping_implementation": "streamed_cuda_norm_and_clip_candidate",
+        "gpu_leaf_reference": True,
+        "preserve_saved_tensor_dense_layout": True,
+        "native_optimizer": "native_cuda",
+        "deterministic_algorithms": True,
+        "attention_backend": "flex",
+        "objective": "native_rf",
+        "names": [f"p{i}" for i in range(811)],
+        "input_hashes": ["a", "b"],
+        "fingerprint_version": 3,
+        "fingerprint_profile": "full",
+    }
+    (tmp_path / "outputs.pt").touch()
+    log = tmp_path / "log"
+    log.write_text("".join(json.dumps({"native_completed_update": i}) + "\n" for i in range(3)))
+    monkeypatch.setattr(Path, "glob", lambda self, pattern: iter([self / "dummy"] * (811 * 3)))
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    assert coordinator.reference_gate(tmp_path, {"returncode": 0, "log": str(log)})["passed"]
+    manifest[field] = value
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Incomplete or incorrect"):
+        coordinator.reference_gate(tmp_path, {"returncode": 0, "log": str(log)})

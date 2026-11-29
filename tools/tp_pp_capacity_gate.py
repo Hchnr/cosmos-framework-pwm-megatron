@@ -165,6 +165,12 @@ def validate_reports(reports, tp, result, reference, bundle):
         stage = parameters[name].get("pipeline_rank")
         if type(stage) is not int or stage not in range(pp_size):
             raise ValueError("invalid bundle pipeline stage")
+    if (
+        type(reference.get("fingerprint_version")) is not int
+        or reference["fingerprint_version"] != 3
+        or reference.get("fingerprint_profile") != "full"
+    ):
+        raise ValueError("native reference requires v3 full fingerprint profile")
     runtime_hash = reference.get("runtime_constants_sha256")
     if not isinstance(runtime_hash, str) or len(runtime_hash) != 64:
         raise ValueError("invalid reference runtime constants hash")
@@ -181,6 +187,8 @@ def validate_reports(reports, tp, result, reference, bundle):
         required = {
             "rank": rank,
             "seed": seed,
+            "fingerprint_version": 3,
+            "fingerprint_profile": "full",
             "updates": 3,
             "original_capacity": True,
             "attention_backend": "flex",

@@ -184,6 +184,9 @@ def reference_gate(reference, result):
         and manifest["passed"] is True
         and type(manifest.get("seed")) is int
         and manifest["seed"] == DIAGNOSTIC_SEED
+        and type(manifest.get("fingerprint_version")) is int
+        and manifest["fingerprint_version"] == 3
+        and manifest.get("fingerprint_profile") == "full"
         and manifest["original_capacity"] is True
         and manifest["gradient_streaming_candidate"] is True
         and manifest["clipping_implementation"] == "streamed_cuda_norm_and_clip_candidate"
