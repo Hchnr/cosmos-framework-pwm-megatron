@@ -1,11 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: OpenMDW-1.1
 
-import ast
 import copy
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -58,99 +56,67 @@ def test_native_reference_gate_rejects_missing_or_wrong_seed(tmp_path, seed):
         coordinator.reference_gate(tmp_path, {"returncode": 0})
 
 
-def test_snapshot_copies_isolated_source_without_modifying_base(tmp_path, monkeypatch):
-    source = tmp_path / "source"
+def test_snapshot_builds_v3_from_current_source_and_rejects_legacy(tmp_path, monkeypatch):
     root = tmp_path / "root"
+    actual_root = Path(coordinator.__file__).resolve().parents[1]
     for base in ("tools", "tests", "cosmos_framework"):
-        (source / base).mkdir(parents=True)
-        (source / base / "module.py").write_text(f"{base} = True\n")
-    (source / "tools/compare_tp_pp_runtime_checkpoints.py").write_text(
-        'def metric(relative_l2, aa):\n    return {\n        "relative_l2": relative_l2,\n    }\n'
+        (root / base).mkdir(parents=True)
+    paths = (
+        "tests/megatron/tp_pp_full_source_math.py",
+        "cosmos_framework/training_backends/megatron_tp_pp/planning.py",
+        "tools/build_tp_pp_original_capacity_helper.py",
+        "tools/build_tp_pp_streamed_reference_helper.py",
     )
-    (source / "tests/megatron").mkdir()
-    (source / "tests/megatron/tp_pp_full_source_math_cuda_compare_streamed_reference_v2.py").write_text(
-        'def configuration(toml, *, original_capacity=False, attention_backend="sdpa"):\n'
-        "    pass\n"
-        "def native(args, names):\n"
-        '    report = {\n        "passed": True,\n        "names": names,\n    }\n'
-        "    return report\n"
-        "def tp(args, config, language, network, inputs):\n"
-        "    torch.backends.cuda.matmul.allow_tf32 = False\n"
-        "    topology = ModelParallelConfig(\n        x=1\n    )\n"
-        "    initialize(topology)\n"
-        '    assert reference["input_hashes"] == [batch_fingerprint(s) for s in inputs]\n'
-        "    bundle.load_optimizer(stage, driver.optimizer)\n"
-        '    loss_module = GenerationLoss(config.model.config) if args.objective == "native_rf" else None\n'
-        "    for update in range(3):\n        pass\n"
-        "def report(absolute, difference, output, expected, batch, reference, dist):\n"
-        "    output_errors = []\n"
-        "    gate_failures, compute_parameter_checks = [], []\n"
-        "    if True:\n"
-        "        if not norm_passed:\n"
-        "            pass\n"
-        "        if True:\n"
-        "            if not step_passed:\n"
-        "                pass\n"
-        '    compute_parameter_checks.append({"update": update, "name": spec.canonical_name, "compute_equals_master": model_master_match})\n'
-        '    state_errors.append({"update": update, "name": spec.canonical_name, "field": key, **difference})\n'
-        "    for key in expected:\n"
-        "        for actual, target in zip(output[key], expected[key], strict=True):\n"
-        '            output_errors.append({"update": 0, "slot": batch["slot_id"], "field": key, **difference})\n'
-        "    return {\n"
-        '                    "maximum_absolute_error": absolute.item(),\n'
-        '                "scope": reference["scope"],\n'
-        '                "compute_parameter_checks": compute_parameter_checks,\n'
-        "    }\n"
-        "def main():\n"
-        '    parser.add_argument("--mode", choices=("native", "tp"), required=True)\n'
-        "    if args.deterministic:\n        pass\n"
-    )
-    (root / "tools").mkdir(parents=True)
-    for name in ("run_tp_pp_untraced_capacity_math.py", "run_tp_pp_checkpointed_chunked_mlp_math.py"):
-        (root / "tools" / name).write_text(f"# {name}\n")
-    monkeypatch.setattr(coordinator, "WORK", source)
+    for name in paths:
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((actual_root / name).read_bytes())
     monkeypatch.setattr(coordinator, "ROOT", root)
-    target = tmp_path / "snapshot"
-    coordinator.snapshot_copy(target)
-    assert (target / "cosmos_framework/module.py").read_text() == "cosmos_framework = True\n"
-    assert (target / "tools/run_tp_pp_untraced_capacity_math.py").is_file()
-    assert not (source / "tools/run_tp_pp_untraced_capacity_math.py").exists()
-    assert '"reference_squared_l2": aa' in (target / "tools/compare_tp_pp_runtime_checkpoints.py").read_text()
-    helper = target / "tests/megatron/tp_pp_full_source_math_cuda_compare_streamed_reference_v2.py"
-    generated = helper.read_text()
-    assert '"reference_squared_l2": difference.get("reference_squared_l2")' in generated
-    assert 'parser.add_argument("--seed", type=int, default=42)' in generated
-    assert "initialize(topology, seed=args.seed)" in generated
-    assert generated.count('"seed": args.seed') == 2
-    assert generated.count("validate_reference_seed(") == 3
-    seed_validator = next(
-        node
-        for node in ast.parse(generated).body
-        if isinstance(node, ast.FunctionDef) and node.name == "validate_reference_seed"
-    )
-    namespace = {}
-    exec(
-        compile(ast.fix_missing_locations(ast.Module(body=[seed_validator], type_ignores=[])), "<seed-check>", "exec"),
-        namespace,
-    )
-    namespace["validate_reference_seed"]({"seed": 42}, 42)
-    for reference in ({}, {"seed": True}, {"seed": 41}):
-        with pytest.raises(ValueError, match="requested seed"):
-            namespace["validate_reference_seed"](reference, 42)
-    functions = [
-        node
-        for node in ast.parse(generated).body
-        if isinstance(node, ast.FunctionDef) and node.name in ("native", "tp")
-    ]
-    namespace["json"] = json
-    exec(
-        compile(ast.fix_missing_locations(ast.Module(body=functions, type_ignores=[])), "<seed-path>", "exec"),
-        namespace,
-    )
-    assert namespace["native"](SimpleNamespace(seed=42), ["weight"])["seed"] == 42
-    (tmp_path / "manifest.json").write_text("{}")
-    with pytest.raises(ValueError, match="requested seed"):
-        namespace["tp"](SimpleNamespace(seed=42, reference_dir=tmp_path), None, None, None, None)
+    snapshot = tmp_path / "snapshot"
+    coordinator.snapshot_copy(snapshot)
+    generated = snapshot / "tests/megatron/tp_pp_full_source_math_capacity_v3.py"
+    text = generated.read_text()
+    assert '"fingerprint_version": 3' in text
+    assert '"fingerprint_profile": "full"' in text
+    assert "input_hashes = [batch_fingerprint(s, version=fingerprint_version) for s in inputs]" in text
+    assert '"gradient_streaming_candidate": streamer is not None' in text
+    assert (snapshot / paths[1]).read_bytes() == (root / paths[1]).read_bytes()
+    provenance = json.loads((snapshot / "capacity_v3_provenance.json").read_text())
+    import hashlib
+
+    assert provenance["helper_sha256"] == hashlib.sha256(generated.read_bytes()).hexdigest()
+    assert set(provenance["inputs"]) == set(paths)
+    original_copytree = coordinator.shutil.copytree
+
+    def change_during_copy(src, dst, *args, **kwargs):
+        result = original_copytree(src, dst, *args, **kwargs)
+        if Path(src).name == "tests":
+            source = root / paths[0]
+            source.write_text(source.read_text() + "\n# changed during copy\n")
+        return result
+
+    monkeypatch.setattr(coordinator.shutil, "copytree", change_during_copy)
+    with pytest.raises(ValueError, match="changed while snapshotting"):
+        coordinator.snapshot_copy(tmp_path / "race")
+    monkeypatch.setattr(coordinator.shutil, "copytree", original_copytree)
+
+    def add_during_copy(src, dst, *args, **kwargs):
+        result = original_copytree(src, dst, *args, **kwargs)
+        if Path(src) == root / "tests":
+            (root / "tests/added_during_copy.py").write_text("changed = True\n")
+        return result
+
+    monkeypatch.setattr(coordinator.shutil, "copytree", add_during_copy)
+    with pytest.raises(ValueError, match="path set changed"):
+        coordinator.snapshot_copy(tmp_path / "added")
+    monkeypatch.setattr(coordinator.shutil, "copytree", original_copytree)
+    planning = root / paths[1]
+    planning.write_text(planning.read_text().replace("BATCH_FINGERPRINT_VERSION = 3", "BATCH_FINGERPRINT_VERSION = 2"))
+    with pytest.raises(ValueError, match="legacy snapshots"):
+        coordinator.snapshot_copy(tmp_path / "legacy")
+    assert (tmp_path / "legacy").is_dir()
+    assert not (tmp_path / "legacy/tests/megatron/tp_pp_full_source_math_capacity_v3.py").exists()
+    assert not (tmp_path / "legacy/capacity_v3_provenance.json").exists()
 
 
 @pytest.mark.parametrize(
