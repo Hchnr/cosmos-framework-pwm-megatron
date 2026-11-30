@@ -74,8 +74,8 @@ def native_preparation(config):
 
 
 def fingerprint_evidence_flags(version, *, prepared, logical_dp, slots):
-    """Distinguish equality under the legacy encoding from v2 acceptance."""
-    strong = version == 2
+    """Distinguish legacy fingerprints from v3 acceptance."""
+    strong = version == 3
     slot_keys = [(row["slot"][1], row["slot"][2]) for row in slots]
     production_slots = {(microstep, rank) for microstep in range(3) for rank in range(192)}
     complete = len(slot_keys) == len(production_slots) and set(slot_keys) == production_slots
@@ -104,10 +104,12 @@ def verify(
 ):
     records = json.loads(Path(plan).read_text())
     versions = {record.get("fingerprint_version", 1) for record in records}
-    if len(versions) != 1 or any(type(version) is not int or version not in (1, 2) for version in versions):
+    if len(versions) != 1 or any(type(version) is not int or version not in (1, 2, 3) for version in versions):
         raise ValueError("Inconsistent or unsupported batch fingerprint versions")
     fingerprint_version = next(iter(versions))
-    if fingerprint_version == 1 and not allow_legacy_fingerprints:
+    if fingerprint_version == 3 and any(record.get("fingerprint_profile") != "raw_loader" for record in records):
+        raise ValueError("Missing or unexpected raw fingerprint profile")
+    if fingerprint_version in (1, 2) and not allow_legacy_fingerprints:
         raise ValueError("Legacy ambiguous fingerprints require explicit opt-in")
     reader = CanonicalDCPReader(Path(bundle) / "logical_state" / "trainer")
     iteration = (
@@ -205,7 +207,7 @@ def verify(
                     batch["logical_data_rank"] = rank
                     batch[LOADER_META_KEY]["global_id"] = (cursor + step) * logical_dp + rank
                     batch[LOADER_META_KEY]["source"] += rank * len(streams)
-                    digest = batch_fingerprint(batch, version=fingerprint_version)
+                    digest = batch_fingerprint(batch, version=fingerprint_version, profile="raw_loader")
                     if digest != record["sha256"]:
                         raise AssertionError(f"Native media/packing/augmentation mismatch at {record['slot']}")
                     result = {"slot": record["slot"], "source": batch["dataset_name"], "sha256": digest}

@@ -27,7 +27,6 @@ import psutil
 from tools import run_tp_pp_two_qualifications_coordinator as guard
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = Path("/opt/cosmos-tp-pp-work-20261119")
 OUT = ROOT / "outputs/megatron_tp4_fsdp4_microbatch_20261119"
 PYTHON = ROOT / ".venv/bin/python"
 TP2 = Path("/share-mixed/project/eai_pwm/cache/megatron_tp_pp/canonical_iter1200_tp2_pp2_recovered_20261119")
@@ -53,6 +52,7 @@ def digest(path):
 def fingerprints(snapshot):
     files = sorted(path for base in ("tools", "tests", "cosmos_framework") for path in (snapshot / base).rglob("*.py"))
     assets = [
+        snapshot / "capacity_v3_provenance.json",
         TOML,
         ORDER,
         TP2 / "manifest.json",
@@ -63,7 +63,8 @@ def fingerprints(snapshot):
         ROOT / "tools/run_tp_pp_original_capacity_reference_coordinator.py",
         ROOT / "tools/run_tp_pp_untraced_capacity_math.py",
         ROOT / "tools/run_tp_pp_checkpointed_chunked_mlp_math.py",
-        ROOT / "tools/build_tp_pp_capacity_telemetry.py",
+        ROOT / "tools/build_tp_pp_original_capacity_helper.py",
+        ROOT / "tools/build_tp_pp_streamed_reference_helper.py",
         ROOT / "tools/tp_pp_capacity_gate.py",
     ]
     assets += [INPUTS / f"rank{rank}.micro0{suffix}.pt" for rank in (0, 1) for suffix in ("", ".loss")]
@@ -91,26 +92,72 @@ def require_gates(streamed, qualifications):
 
 
 def snapshot_copy(snapshot):
+    """Generate from the checked snapshot, with source and transform identity pinned."""
     if snapshot.exists():
         raise FileExistsError(snapshot)
-    shutil.copytree(WORK, snapshot, symlinks=True, ignore=shutil.ignore_patterns("__pycache__", ".ruff_cache"))
-    overlays = ("run_tp_pp_untraced_capacity_math.py", "run_tp_pp_checkpointed_chunked_mlp_math.py")
-    for name in overlays:
-        shutil.copy2(ROOT / "tools" / name, snapshot / "tools" / name)
-    for base in ("tools", "tests", "cosmos_framework"):
-        for source in (WORK / base).rglob("*.py"):
-            if source.parent == WORK / "tools" and source.name in overlays:
-                continue
-            if digest(source) != digest(snapshot / source.relative_to(WORK)):
-                raise ValueError(f"Snapshot source differs from isolated base: {source}")
-    for name in overlays:
-        if digest(ROOT / "tools" / name) != digest(snapshot / "tools" / name):
-            raise ValueError(f"Snapshot overlay differs from reviewed source: {name}")
+    bases = ("tools", "tests", "cosmos_framework")
 
-    # Instrument only the isolated math diagnostic; do not change training code.
-    from tools.build_tp_pp_capacity_telemetry import apply as add_comparison_telemetry
+    def source_paths(root):
+        return {
+            str(path.relative_to(root))
+            for base in bases
+            for path in (root / base).rglob("*.py")
+            if not {"__pycache__", ".ruff_cache"}.intersection(path.relative_to(root).parts)
+        }
 
-    add_comparison_telemetry(snapshot)
+    initial_paths = source_paths(ROOT)
+    before = {relative: digest(ROOT / relative) for relative in sorted(initial_paths)}
+    snapshot.mkdir()
+    for base in bases:
+        shutil.copytree(
+            ROOT / base, snapshot / base, symlinks=True, ignore=shutil.ignore_patterns("__pycache__", ".ruff_cache")
+        )
+    if source_paths(ROOT) != initial_paths or source_paths(snapshot) != initial_paths:
+        raise ValueError("Source path set changed while snapshotting")
+    for relative, expected in before.items():
+        if digest(ROOT / relative) != expected or digest(snapshot / relative) != expected:
+            raise ValueError(f"Source changed while snapshotting: {relative}")
+    source_rel = "tests/megatron/tp_pp_full_source_math.py"
+    planning_rel = "cosmos_framework/training_backends/megatron_tp_pp/planning.py"
+    transforms = ("tools/build_tp_pp_original_capacity_helper.py", "tools/build_tp_pp_streamed_reference_helper.py")
+    selected = (source_rel, planning_rel, *transforms)
+    for relative in selected:
+        if relative not in before:
+            raise ValueError(f"Missing current generator dependency: {relative}")
+    source_text = (snapshot / source_rel).read_text()
+    planning_text = (snapshot / planning_rel).read_text()
+    if (
+        '"fingerprint_version": 3' not in source_text
+        or '"fingerprint_profile": "full"' not in source_text
+        or "BATCH_FINGERPRINT_VERSION = 3" not in planning_text
+    ):
+        raise ValueError("Current v3 fingerprint source required; legacy snapshots are unsupported")
+    generated = source_text
+    for index, relative in enumerate(transforms):
+        spec = importlib.util.spec_from_file_location(f"_capacity_snapshot_transform_{index}", snapshot / relative)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        generated = module.transform(generated)
+    compile(generated, "<capacity-v3-helper>", "exec")
+    helper = snapshot / "tests/megatron/tp_pp_full_source_math_capacity_v3.py"
+    with helper.open("x") as handle:
+        handle.write(generated)
+    for relative in selected:
+        if digest(ROOT / relative) != before[relative] or digest(snapshot / relative) != before[relative]:
+            raise ValueError(f"Generator input changed during transformation: {relative}")
+    generated_hash = hashlib.sha256(generated.encode()).hexdigest()
+    if digest(helper) != generated_hash:
+        raise ValueError("Generated helper content changed")
+    (snapshot / "capacity_v3_provenance.json").write_text(
+        json.dumps(
+            {
+                "inputs": {key: before[key] for key in selected},
+                "helper_sha256": generated_hash,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
 
 def common(reference):
@@ -135,7 +182,7 @@ def common(reference):
 
 def command(snapshot, output, reference, mode, tp=None):
     runner = str(snapshot / "tools/run_tp_pp_untraced_capacity_math.py")
-    helper = str(snapshot / "tests/megatron/tp_pp_full_source_math_cuda_compare_streamed_reference_v2.py")
+    helper = str(snapshot / "tests/megatron/tp_pp_full_source_math_capacity_v3.py")
     prefix = [str(PYTHON)]
     if mode == "tp":
         prefix += ["-m", "torch.distributed.run", "--standalone", "--nproc-per-node=4"]
@@ -184,6 +231,9 @@ def reference_gate(reference, result):
         and manifest["passed"] is True
         and type(manifest.get("seed")) is int
         and manifest["seed"] == DIAGNOSTIC_SEED
+        and type(manifest.get("fingerprint_version")) is int
+        and manifest["fingerprint_version"] == 3
+        and manifest.get("fingerprint_profile") == "full"
         and manifest["original_capacity"] is True
         and manifest["gradient_streaming_candidate"] is True
         and manifest["clipping_implementation"] == "streamed_cuda_norm_and_clip_candidate"

@@ -17,7 +17,13 @@ from tools.tp_pp_capacity_gate import tp_gate, validate_reports
 def case(tp):
     pp = 4 // tp
     names = ["first", "second"]
-    reference = {"names": names, "runtime_constants_sha256": "a" * 64, "seed": 42}
+    reference = {
+        "names": names,
+        "runtime_constants_sha256": "a" * 64,
+        "seed": 42,
+        "fingerprint_version": 3,
+        "fingerprint_profile": "full",
+    }
     bundle = {
         "tp": tp,
         "pp": pp,
@@ -63,6 +69,8 @@ def case(tp):
             {
                 "rank": rank,
                 "seed": 42,
+                "fingerprint_version": 3,
+                "fingerprint_profile": "full",
                 "updates": 3,
                 "original_capacity": True,
                 "attention_backend": "flex",
@@ -339,7 +347,7 @@ def test_streamed_reference_builder_preserves_telemetry():
     assert '"sample_index": sample_index' in generated
     assert '"rank": dist.get_rank()' in generated
     assert "outputs, slot_losses = [], []" in generated
-    assert '"fingerprint_version": 2' in generated
+    assert '"fingerprint_version": 3' in generated
 
 
 def test_telemetry_builder_rejects_wrong_input_before_writing(tmp_path):
@@ -422,5 +430,23 @@ def test_original_capacity_builder_accepts_current_helper():
 
     source = Path(__file__).with_name("tp_pp_full_source_math.py").read_text()
     generated = transform(source)
-    assert '"fingerprint_version": 2' in generated
+    assert '"fingerprint_version": 3' in generated
     assert "initial_shapes(network, original_capacity=args.original_capacity)" in generated
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("fingerprint_version", None),
+        ("fingerprint_version", 2),
+        ("fingerprint_version", True),
+        ("fingerprint_profile", None),
+        ("fingerprint_profile", "raw_loader"),
+    ],
+)
+@pytest.mark.parametrize("where", ["reference", "rank"])
+def test_capacity_gate_rejects_legacy_or_inconsistent_fingerprint(field, value, where):
+    reports, reference, bundle = case(4)
+    (reference if where == "reference" else reports[2])[field] = value
+    with pytest.raises(ValueError, match="fingerprint|configuration"):
+        validate_reports(reports, 4, {"returncode": 0}, reference, bundle)

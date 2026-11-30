@@ -38,6 +38,15 @@ _TIMING = {
 }
 
 
+_RAW_LOADER_BATCH_TIMING = {
+    "_worker_batch_time",
+    "_worker_aug_time",
+    "_worker_io_time",
+    "_worker_aug_step_times",
+    "_worker_id",
+}
+
+
 def _legacy_batch_fingerprint(batch, *, allow_cuda=False):
     digest = hashlib.sha256()
 
@@ -73,34 +82,38 @@ def _legacy_batch_fingerprint(batch, *, allow_cuda=False):
     return digest.hexdigest()
 
 
-BATCH_FINGERPRINT_VERSION = 2
+BATCH_FINGERPRINT_VERSION = 3
 
 
-def batch_fingerprint(batch, *, allow_cuda=False, version=BATCH_FINGERPRINT_VERSION):
+def batch_fingerprint(batch, *, allow_cuda=False, version=BATCH_FINGERPRINT_VERSION, profile="full"):
     """Hash a typed, length-delimited batch tree; version 1 is historical only.
 
     Version 1 has ambiguous container boundaries and must not be treated as a
     collision-resistant commitment to structure. Request it explicitly only
     when comparing against a recorded legacy artifact.
     """
-    if type(version) is not int or version not in (1, 2):
+    if type(version) is not int or version not in (1, 2, 3):
         raise ValueError("Unsupported batch fingerprint version")
+    if profile not in ("full", "raw_loader"):
+        raise ValueError("Unsupported fingerprint profile")
     if version == 1:
         return _legacy_batch_fingerprint(batch, allow_cuda=allow_cuda)
-    digest = hashlib.sha256(b"cosmos-tp-pp-batch-fingerprint-v2\0")
+    digest = hashlib.sha256(f"cosmos-tp-pp-batch-fingerprint-v{version}\0".encode())
+    if version == 3:
+        digest.update((profile + "\0").encode())
 
     def frame(target, tag, payload):
         target.update(tag)
         target.update(len(payload).to_bytes(8, "big"))
         target.update(payload)
 
-    def encode(value, target):
+    def encode(value, target, path=()):
         if isinstance(value, torch.Tensor):
             if value.device.type != "cpu" and not allow_cuda:
                 raise ValueError("Preflight hashes raw CPU data, before VAE or noising")
             tensor = value.detach().cpu().contiguous()
             frame(target, b"T", str(tensor.dtype).encode())
-            encode(tuple(tensor.shape), target)
+            encode(tuple(tensor.shape), target, path)
             frame(target, b"D", tensor.reshape(-1).view(torch.uint8).numpy().data)
         elif is_dataclass(value) and not isinstance(value, type):
             frame(target, b"C", (type(value).__module__ + "." + type(value).__qualname__).encode())
@@ -108,9 +121,23 @@ def batch_fingerprint(batch, *, allow_cuda=False, version=BATCH_FINGERPRINT_VERS
             frame(target, b"N", len(encoded_fields).to_bytes(8, "big"))
             for field in encoded_fields:
                 frame(target, b"F", field.name.encode())
-                encode(getattr(value, field.name), target)
+                encode(getattr(value, field.name), target, path + (field.name,))
         elif isinstance(value, dict):
-            keys = [key for key in value if key not in _TIMING]
+            keys = [
+                key
+                for key in value
+                if not (
+                    (version == 2 and key in _TIMING)
+                    or (
+                        version == 3
+                        and profile == "raw_loader"
+                        and (
+                            (path == () and key in _RAW_LOADER_BATCH_TIMING)
+                            or (path == ("_cosmos_loader",) and key == "timing")
+                        )
+                    )
+                )
+            ]
 
             def sort_key(key):
                 if not isinstance(key, (str, int, float, bool, bytes, tuple, type(None))):
@@ -126,11 +153,11 @@ def batch_fingerprint(batch, *, allow_cuda=False, version=BATCH_FINGERPRINT_VERS
             frame(target, b"M", len(keys).to_bytes(8, "big"))
             for key in keys:
                 encode(key, target)
-                encode(value[key], target)
+                encode(value[key], target, path + (key,))
         elif isinstance(value, (list, tuple)):
             frame(target, b"L" if isinstance(value, list) else b"U", len(value).to_bytes(8, "big"))
-            for child in value:
-                encode(child, target)
+            for index, child in enumerate(value):
+                encode(child, target, path + (index,))
         elif value is None:
             frame(target, b"0", b"")
         elif isinstance(value, bool):
@@ -165,8 +192,9 @@ def _raw_record(loader, raw, slot, preparation, *, hash_raw=True):
             _native_vision_prediction_count(packed) if native_sample_level_loss(preparation.config) else count
         ),
         "image": preparation.is_image_batch(raw),
-        "sha256": batch_fingerprint(loader.fingerprint_batch(raw)) if hash_raw else None,
+        "sha256": batch_fingerprint(loader.fingerprint_batch(raw), profile="raw_loader") if hash_raw else None,
         "fingerprint_version": BATCH_FINGERPRINT_VERSION,
+        "fingerprint_profile": "raw_loader",
         "tokens": {
             "text": packed.text_indexes.numel(),
             "vision": packed.vision.sequence_indexes.numel() if packed.vision is not None else 0,
@@ -275,7 +303,8 @@ def prepare_slot(
             matches = (
                 raw["logical_data_rank"] == slot.logical_rank
                 and record.get("fingerprint_version") == BATCH_FINGERPRINT_VERSION
-                and batch_fingerprint(loader.fingerprint_batch(raw)) == record["sha256"]
+                and record.get("fingerprint_profile") == "raw_loader"
+                and batch_fingerprint(loader.fingerprint_batch(raw), profile="raw_loader") == record["sha256"]
             )
         else:
             # Rank-level averaging needs no future sample denominator. Record

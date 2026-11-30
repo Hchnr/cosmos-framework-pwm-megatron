@@ -371,7 +371,8 @@ def native(args, config, instance, network, inputs):
         "seed": args.seed,
         "rng_state_evidence": "not_recorded",
         "names": names,
-        "fingerprint_version": 2,
+        "fingerprint_version": 3,
+        "fingerprint_profile": "full",
         "input_hashes": [batch_fingerprint(s) for s in inputs],
         "runtime_constants_sha256": batch_fingerprint(constants),
         "scope": (
@@ -575,9 +576,11 @@ def tp(args, config, language, network, inputs):
         time.sleep(30)
     validate_reference_seed(reference, args.seed)
     fingerprint_version = reference.get("fingerprint_version", 1)
-    if type(fingerprint_version) is not int or fingerprint_version not in (1, 2):
+    if type(fingerprint_version) is not int or fingerprint_version not in (1, 2, 3):
         raise ValueError("Unsupported reference fingerprint version")
-    if fingerprint_version == 1 and not getattr(args, "allow_legacy_fingerprints", False):
+    if fingerprint_version == 3 and reference.get("fingerprint_profile") != "full":
+        raise ValueError("Reference requires full fingerprint profile")
+    if fingerprint_version in (1, 2) and not getattr(args, "allow_legacy_fingerprints", False):
         raise ValueError("Legacy ambiguous fingerprints require --allow-legacy-fingerprints")
     input_hashes = [batch_fingerprint(s, version=fingerprint_version) for s in inputs]
     assert reference["input_hashes"] == input_hashes
@@ -892,7 +895,7 @@ def tp(args, config, language, network, inputs):
     total_failures = torch.tensor(len(gate_failures), dtype=torch.int64, device="cuda")
     dist.all_reduce(total_failures)
     pointwise_gates_passed = total_failures.item() == 0
-    passed = pointwise_gates_passed and not args.replay_native_state and fingerprint_version == 2
+    passed = pointwise_gates_passed and not args.replay_native_state and fingerprint_version == 3
     args.output.with_name(f"{args.output.stem}.rank{dist.get_rank()}.json").write_text(
         json.dumps(
             {
@@ -920,7 +923,8 @@ def tp(args, config, language, network, inputs):
                 "canonical_bundle_manifest_sha256": bundle_manifest_sha256,
                 "owned_parameter_fragments": owned_parameter_fragments,
                 "fingerprint_version": fingerprint_version,
-                "legacy_fingerprint_ambiguous": fingerprint_version == 1,
+                "fingerprint_profile": "full" if fingerprint_version == 3 else None,
+                "legacy_fingerprint_ambiguous": fingerprint_version in (1, 2),
                 "prepared_input_hashes": input_hashes,
                 "reference_prediction_counts": reference_prediction_counts,
                 "microbatches_per_dp_replica": driver.microbatches,
