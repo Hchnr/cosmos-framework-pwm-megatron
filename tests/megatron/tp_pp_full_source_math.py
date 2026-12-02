@@ -16,6 +16,8 @@ import hashlib
 import json
 import math
 import os
+import pickle
+import random
 import time
 from contextlib import nullcontext
 from dataclasses import replace
@@ -26,6 +28,7 @@ os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 import torch
 import torch.distributed as dist
 from torch.nn.attention import SDPBackend, sdpa_kernel
+from tp_pp_bundle_identity import bundle_identity, validate_bundle_identity
 
 from cosmos_framework.configs.toml_config.sft_config import load_experiment_from_toml
 from cosmos_framework.data.generator.sequence_packing import ModalityData, PackedSequence
@@ -50,6 +53,51 @@ def validate_reference_seed(reference, seed):
         or reference["seed"] != seed
     ):
         raise ValueError("Native reference must record the same requested seed as the TP diagnostic")
+
+
+def rng_snapshot(*, cuda):
+    """Record state identities without drawing any random numbers."""
+    import numpy as np
+
+    def digest(value):
+        return hashlib.sha256(pickle.dumps(value, protocol=4)).hexdigest()
+
+    result = {
+        "python": digest(random.getstate()),
+        "numpy": digest(np.random.get_state()),
+        "torch_cpu": hashlib.sha256(torch.get_rng_state().numpy().tobytes()).hexdigest(),
+    }
+    if cuda:
+        result["torch_cuda"] = hashlib.sha256(torch.cuda.get_rng_state().cpu().numpy().tobytes()).hexdigest()
+    return result
+
+
+def arithmetic_settings():
+    return {
+        "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
+        "cudnn_deterministic": torch.backends.cudnn.deterministic,
+        "cudnn_benchmark": torch.backends.cudnn.benchmark,
+        "matmul_allow_tf32": torch.backends.cuda.matmul.allow_tf32,
+        "cudnn_allow_tf32": torch.backends.cudnn.allow_tf32,
+        "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        "torch_version": str(torch.__version__),
+        "torch_cuda_version": torch.version.cuda,
+    }
+
+
+def distributed_bundle_identity(path):
+    """Have rank zero scan once and deliver failures to every rank."""
+    result = [None]
+    if dist.get_rank() == 0:
+        try:
+            result[0] = (bundle_identity(path), None)
+        except Exception as exc:
+            result[0] = (None, f"{type(exc).__name__}: {exc}")
+    dist.broadcast_object_list(result, src=0, device=torch.device("cuda", torch.cuda.current_device()))
+    identity, error = result[0]
+    if error is not None:
+        raise ValueError(f"Canonical bundle identity failed: {error}")
+    return identity
 
 
 def diagnostic_topology(tp, pp=None):
@@ -214,6 +262,7 @@ def native(args, config, instance, network, inputs):
 
     from cosmos_framework.training_backends.megatron_tp_pp.preparation import GenerationLoss
 
+    initial_bundle_identity = bundle_identity(args.bundle)
     if args.objective == "native_rf" and args.native_device != "cuda":
         raise ValueError("Native RF replay uses the original CUDA loss helper")
     loss_module = GenerationLoss(config.model.config) if args.objective == "native_rf" else None
@@ -291,13 +340,23 @@ def native(args, config, instance, network, inputs):
     torch.save(constants, args.reference_dir / "runtime_constants.pt")
     names = [name for name, _, _, _ in trainable]
     records = []
-    for update in range(3):
+    rng_trace = []
+    for update in range(args.updates):
         optimizer.zero_grad(set_to_none=True)
         outputs, slot_losses = [], []
         with sdpa_kernel(SDPBackend.MATH):
-            for replay in inputs:
+            for slot, replay in enumerate(inputs):
                 batch = move_batch(copy.deepcopy(replay), "cuda") if args.objective == "native_rf" else None
                 sequence = batch["packed_sequence"] if batch is not None else copy.deepcopy(replay)
+                if args.record_rng:
+                    rng_trace.append(
+                        {
+                            "update": update,
+                            "slot": slot,
+                            "phase": "before_forward",
+                            **rng_snapshot(cuda=args.native_device == "cuda"),
+                        }
+                    )
                 if args.native_device == "cuda":
                     if batch is None:
                         sequence.to_cuda()
@@ -327,6 +386,15 @@ def native(args, config, instance, network, inputs):
                     output = reference(sequence)
                     slot_loss = objective(output)
                     (slot_loss / len(inputs)).backward()
+                if args.record_rng:
+                    rng_trace.append(
+                        {
+                            "update": update,
+                            "slot": slot,
+                            "phase": "after_backward",
+                            **rng_snapshot(cuda=args.native_device == "cuda"),
+                        }
+                    )
                 slot_losses.append(float(slot_loss.detach().item()))
                 outputs.append(
                     {key: [t.detach().cpu().clone() for t in output[key]] for key in ("preds_vision", "preds_action")}
@@ -366,10 +434,17 @@ def native(args, config, instance, network, inputs):
         torch.save(records, args.reference_dir / "outputs.pt")
         release_file_cache(parameter_file(args.reference_dir, update, index) for index in range(len(trainable)))
         print(json.dumps({"native_completed_update": update, "grad_norm": norm.item()}), flush=True)
+    if bundle_identity(args.bundle) != initial_bundle_identity:
+        raise ValueError("Canonical bundle changed during native reference")
     report = {
         "passed": True,
         "seed": args.seed,
-        "rng_state_evidence": "not_recorded",
+        "updates": args.updates,
+        "training_acceptance": False,
+        "rng_state_evidence": "recorded" if args.record_rng else "not_recorded",
+        "rng_trace": rng_trace,
+        "arithmetic_settings": arithmetic_settings(),
+        "canonical_bundle_identity": initial_bundle_identity,
         "names": names,
         "fingerprint_version": 3,
         "fingerprint_profile": "full",
@@ -460,7 +535,15 @@ def tp(args, config, language, network, inputs):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     topology = diagnostic_topology(args.tp, getattr(args, "pp", None))
+    replace_first_gradient = getattr(args, "replace_first_gradient_with_native", False)
+    if replace_first_gradient and (
+        topology.tensor_model_parallel_size != 4
+        or topology.pipeline_model_parallel_size != 1
+        or dist.get_world_size() != 4
+    ):
+        raise ValueError("First-gradient replacement requires TP4/PP1/DP1")
     initialize(topology, seed=args.seed)
+    initial_bundle_identity = distributed_bundle_identity(args.bundle)
     text = getattr(language, "text_config", language)
     mcore = transformer_config(
         topology, num_layers=36, hidden_size=4096, num_attention_heads=32, variable_seq_lengths=True
@@ -545,20 +628,15 @@ def tp(args, config, language, network, inputs):
         for entry in adam_parameter_states(stage, driver.optimizer)
     ]
     activation_dtypes, observed_update, dtype_hook_handles = install_decoder_dtype_observer(stage)
-    if args.native_adam_arithmetic:
-        # Candidate arithmetic alignment, without changing production defaults
-        # or enabling graph capture. Native CUDA Adam uses this TE kernel.
-        def native_groups(optimizer, positional, keywords):
-            for group in optimizer.param_groups:
-                if not group["params"]:
-                    continue
-                device = group["params"][0].device
-                group["lr"] = torch.as_tensor(group["lr"], dtype=torch.float32, device=device)
-                group["step"] = torch.as_tensor(group["step"], dtype=torch.int32, device=device).reshape(1)
-
-        for optimizer in getattr(driver.optimizer, "chained_optimizers", [driver.optimizer]):
-            optimizer.optimizer.capturable = True
-            optimizer.optimizer.register_step_pre_hook(native_groups)
+    # The driver already installs this kernel mode and its scalar hook.
+    # Keep the legacy flag as an assertion so it cannot masquerade as an A/B switch.
+    wrappers = getattr(driver.optimizer, "chained_optimizers", [driver.optimizer])
+    native_adam_arithmetic = all(
+        getattr(wrapper.optimizer, "capturable", False) and hasattr(wrapper.optimizer, "_cosmos_native_arithmetic_hook")
+        for wrapper in wrappers
+    )
+    if args.native_adam_arithmetic and not native_adam_arithmetic:
+        raise ValueError("Requested native Adam arithmetic is not enabled by the driver")
     dist.barrier()
     if dist.get_rank() == 0:
         bundle.release_import_cache()
@@ -575,6 +653,9 @@ def tp(args, config, language, network, inputs):
         print(json.dumps({"rank": dist.get_rank(), "waiting_for_native_reference": True}), flush=True)
         time.sleep(30)
     validate_reference_seed(reference, args.seed)
+    validate_bundle_identity(reference, initial_bundle_identity)
+    if reference.get("updates", 3) != args.updates:
+        raise ValueError("Native reference and TP diagnostic must cover the same updates")
     fingerprint_version = reference.get("fingerprint_version", 1)
     if type(fingerprint_version) is not int or fingerprint_version not in (1, 2, 3):
         raise ValueError("Unsupported reference fingerprint version")
@@ -603,8 +684,9 @@ def tp(args, config, language, network, inputs):
     parameter_errors = []
     state_errors = []
     output_errors, consumed_slots, loss_checks = [], [], []
+    rng_trace = []
     loss_module = GenerationLoss(config.model.config) if args.objective == "native_rf" else None
-    for update in range(3):
+    for update in range(args.updates):
         observed_update[0] = update
         if args.replay_native_state and update > 0:
             # Diagnostic only: evaluate each subsequent gradient at exactly the
@@ -652,6 +734,10 @@ def tp(args, config, language, network, inputs):
                 if tuple(batch["slot_id"]) != identity:
                     raise ValueError("DP rank consumed an unexpected logical slot")
                 consumed_slots.append({"update": update, "index": index, "prepared_input_sha256": input_hashes[index]})
+                if args.record_rng:
+                    rng_trace.append(
+                        {"update": update, "slot": index, "phase": "before_batch", **rng_snapshot(cuda=True)}
+                    )
                 yield batch
 
         def loss_fn(output, batch):
@@ -704,6 +790,8 @@ def tp(args, config, language, network, inputs):
             with save_context:
                 driver.forward_backward(batches(), loss_fn, metadata=metadata)
         metadata.drain()
+        if args.record_rng:
+            rng_trace.append({"update": update, "phase": "after_forward_backward", **rng_snapshot(cuda=True)})
         stats = torch.zeros(4, dtype=torch.float64, device="cuda")
         for entry in adam_parameter_states(stage, driver.optimizer):
             spec = manifest[entry.name]
@@ -782,7 +870,8 @@ def tp(args, config, language, network, inputs):
                     "runtime_constants_sha256": reference["runtime_constants_sha256"],
                     "update": update,
                     "replay_native_state": args.replay_native_state,
-                    "continuous_trajectory": not args.replay_native_state,
+                    "replace_first_gradient_with_native": replace_first_gradient,
+                    "continuous_trajectory": not (args.replay_native_state or replace_first_gradient),
                     "gradient_summary": summary,
                     "failed_parameter_shards": failed_parameters,
                     "parameter_gradient_errors": [item for item in parameter_errors if item["update"] == update],
@@ -799,6 +888,24 @@ def tp(args, config, language, network, inputs):
         if not args.observe_all_updates:
             assert failures.item() == 0, f"FP32 gradient/output gate failed; complete observation: {observation_path}"
         pre_step_failures = len(gate_failures)
+        if replace_first_gradient and update == 0:
+            # Observe the real TP gradients above, then feed the native gradients
+            # through the same TP clipping and optimizer path for this update.
+            with torch.no_grad():
+                for entry in adam_parameter_states(stage, driver.optimizer):
+                    spec = manifest[entry.name]
+                    index = indices[spec.canonical_name.removeprefix("net.")]
+                    saved = torch.load(parameter_file(args.reference_dir, update, index), weights_only=True, mmap=True)
+                    gradient = saved["gradient"]
+                    if gradient is None:
+                        raise ValueError(f"Gradient replacement requires a live native gradient: {entry.name}")
+                    if entry.model_parameter not in driver._used:
+                        raise ValueError(f"Gradient replacement requires a live TP gradient: {entry.name}")
+                    target = entry.model_parameter.main_grad
+                    shard = spec.select(gradient)
+                    if shard.shape != target.shape or shard.dtype != target.dtype:
+                        raise ValueError(f"Gradient replacement layout mismatch: {entry.name}")
+                    target.copy_(shard)
         success, norm, _ = driver.step()
         assert success
         norm_passed = bool(
@@ -891,18 +998,28 @@ def tp(args, config, language, network, inputs):
             expected = bundle.read(spec.canonical_name, spec.tensor_rank)["state"]["model"]
             torch.testing.assert_close(parameter.cpu(), expected.float(), rtol=0, atol=0)
             frozen_verified += 1
+    if distributed_bundle_identity(args.bundle) != initial_bundle_identity:
+        raise ValueError("Canonical bundle changed during TP diagnostic")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     total_failures = torch.tensor(len(gate_failures), dtype=torch.int64, device="cuda")
     dist.all_reduce(total_failures)
     pointwise_gates_passed = total_failures.item() == 0
-    passed = pointwise_gates_passed and not args.replay_native_state and fingerprint_version == 3
+    passed = (
+        pointwise_gates_passed
+        and not args.replay_native_state
+        and not replace_first_gradient
+        and fingerprint_version == 3
+        and args.updates >= 3
+    )
     args.output.with_name(f"{args.output.stem}.rank{dist.get_rank()}.json").write_text(
         json.dumps(
             {
                 "passed": passed,
                 "rank": dist.get_rank(),
                 "seed": args.seed,
-                "rng_state_evidence": "not_recorded",
+                "rng_state_evidence": "recorded" if args.record_rng else "not_recorded",
+                "rng_trace": rng_trace,
+                "arithmetic_settings": arithmetic_settings(),
                 "scope": reference["scope"],
                 "objective": args.objective,
                 "retain_full_text": args.retain_full_text,
@@ -911,7 +1028,7 @@ def tp(args, config, language, network, inputs):
                 "activation_cpu_offload": args.activation_cpu_offload,
                 "runtime_constants_sha256": reference["runtime_constants_sha256"],
                 "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
-                "updates": 3,
+                "updates": args.updates,
                 "tensor_parallel_size": args.tp,
                 "pipeline_parallel_size": topology.pipeline_model_parallel_size,
                 "data_parallel_size": ps.get_data_parallel_world_size(),
@@ -921,6 +1038,7 @@ def tp(args, config, language, network, inputs):
                     "dp": ps.get_data_parallel_rank(),
                 },
                 "canonical_bundle_manifest_sha256": bundle_manifest_sha256,
+                "canonical_bundle_identity": initial_bundle_identity,
                 "owned_parameter_fragments": owned_parameter_fragments,
                 "fingerprint_version": fingerprint_version,
                 "fingerprint_profile": "full" if fingerprint_version == 3 else None,
@@ -945,9 +1063,11 @@ def tp(args, config, language, network, inputs):
                 "native_dtype_evidence": "historical_reference_not_recorded",
                 "observe_all_updates": args.observe_all_updates,
                 "replay_native_state": args.replay_native_state,
-                "native_adam_arithmetic": args.native_adam_arithmetic,
+                "native_adam_arithmetic": native_adam_arithmetic,
+                "native_adam_arithmetic_requested": args.native_adam_arithmetic,
+                "replace_first_gradient_with_native": replace_first_gradient,
                 "native_linear_autograd": args.native_linear_autograd,
-                "continuous_trajectory": not args.replay_native_state,
+                "continuous_trajectory": not (args.replay_native_state or replace_first_gradient),
                 "pointwise_gates_passed": pointwise_gates_passed,
                 "gate_failures": gate_failures,
                 "output_errors": output_errors,
@@ -963,13 +1083,19 @@ def tp(args, config, language, network, inputs):
     if args.replay_native_state:
         raise SystemExit("Native-state replay is diagnostic only; continuous trajectory acceptance remains false")
     if not passed:
-        raise SystemExit("Full-source three-update observation completed with FAILED fixed gates")
+        raise SystemExit("Full-source observation completed without passing the three-update fixed gates")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("native", "tp"), required=True)
     parser.add_argument("--seed", type=int, default=42, help="Initial seed used by both native and TP diagnostics")
+    parser.add_argument(
+        "--updates", type=int, default=3, help="Updates to observe; fewer than three are diagnostic only"
+    )
+    parser.add_argument(
+        "--record-rng", action="store_true", help="Record host and CUDA RNG state identities at observed boundaries"
+    )
     parser.add_argument("--native-device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--native-optimizer", choices=("torch_cpu", "native_cuda"), default="torch_cpu")
     parser.add_argument("--gpu-leaf-reference", action="store_true")
@@ -982,7 +1108,16 @@ def main():
     parser.add_argument("--original-capacity", action="store_true")
     parser.add_argument("--attention-backend", choices=("sdpa", "flex"), default="sdpa")
     parser.add_argument("--activation-cpu-offload", action="store_true")
-    parser.add_argument("--native-adam-arithmetic", action="store_true")
+    parser.add_argument(
+        "--native-adam-arithmetic",
+        action="store_true",
+        help="Assert that the TP driver uses its default native Adam arithmetic",
+    )
+    parser.add_argument(
+        "--replace-first-gradient-with-native",
+        action="store_true",
+        help="Diagnostic only: use native pre-clip gradients for the first TP4 update",
+    )
     parser.add_argument(
         "--native-linear-autograd",
         action="store_true",
@@ -1005,6 +1140,8 @@ def main():
     parser.add_argument("--allow-legacy-fingerprints", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.updates < 1:
+        parser.error("--updates must be positive")
     if args.pp is not None and args.mode != "tp":
         parser.error("--pp applies to the TP/PP diagnostic")
     if args.retain_full_text and args.objective != "native_rf":
@@ -1017,6 +1154,8 @@ def main():
         parser.error("TP activation offload applies only to the TP diagnostic")
     if args.replay_native_state and args.mode != "tp":
         parser.error("Native-state replay is a TP/PP diagnostic only")
+    if args.replace_first_gradient_with_native and (args.mode != "tp" or args.replay_native_state):
+        parser.error("First-gradient replacement requires TP mode without native-state replay")
     if args.native_adam_arithmetic and args.mode != "tp":
         parser.error("Native Adam arithmetic candidate applies only to TP/PP")
     if args.native_linear_autograd and args.mode != "tp":
@@ -1031,7 +1170,13 @@ def main():
         parser.error("Saved-tensor layout qualification applies only to the native CUDA reference")
     set_random_seed(args.seed)
     if args.deterministic:
+        if os.environ.get("CUBLAS_WORKSPACE_CONFIG") not in (":4096:8", ":16:8"):
+            parser.error("--deterministic requires a deterministic CUBLAS_WORKSPACE_CONFIG")
         torch.use_deterministic_algorithms(True)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
     config, instance, language, network = configuration(
         args.toml, original_capacity=args.original_capacity, attention_backend=args.attention_backend
     )

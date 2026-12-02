@@ -154,7 +154,7 @@ def test_preflight_uses_native_item_denominator_for_each_microstep_and_modality(
     monkeypatch.setattr(planning.dist, "all_reduce", lambda *args, **kwargs: None)
     monkeypatch.setattr(planning.dist, "broadcast", lambda *args, **kwargs: None)
     monkeypatch.setattr(planning, "LogicalDataLoader", lambda *args, **kwargs: Loader())
-    monkeypatch.setattr(planning, "batch_fingerprint", lambda raw: "unchanged")
+    monkeypatch.setattr(planning, "batch_fingerprint", lambda raw, *, profile: "unchanged")
     replay, records, totals = planning.preflight_update(
         Loader(), slots, topology, preparation, owner=True, model_group=None, source_rank=0, dp_group=None
     )
@@ -206,7 +206,7 @@ def test_prepare_refuses_changed_native_loss_count_before_committing(monkeypatch
     )
     record = planning._raw_record(loader, raw, slot, preparation, hash_raw=False)
     record["sha256"] = "same"
-    monkeypatch.setattr(planning, "batch_fingerprint", lambda _: "same")
+    monkeypatch.setattr(planning, "batch_fingerprint", lambda _, *, profile: "same")
     topology = ModelParallelConfig(
         tensor_model_parallel_size=1,
         pipeline_model_parallel_size=1,
