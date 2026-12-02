@@ -28,6 +28,17 @@ import sys
 from pathlib import Path
 
 MODULE_NAMES = (
+    "input_layernorm",
+    "post_attention_layernorm",
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj",
+    "self_attn.q_norm",
+    "self_attn.k_norm",
+    "self_attn.o_proj",
+    "mlp.gate_proj",
+    "mlp.up_proj",
+    "mlp.down_proj",
     "input_layernorm_moe_gen",
     "post_attention_layernorm_moe_gen",
     "self_attn.q_proj_moe_gen",
@@ -46,6 +57,10 @@ MODULE_NAMES = (
     "action_block_moe_gen_action.q_norm",
     "action_block_moe_gen_action.k_norm",
     "action_block_moe_gen_action.o_proj",
+    "action_block_moe_gen_action.post_attention_layernorm",
+    "action_block_moe_gen_action.gate_proj",
+    "action_block_moe_gen_action.up_proj",
+    "action_block_moe_gen_action.down_proj",
 )
 
 
@@ -169,10 +184,16 @@ class Recorder:
                 if self.sequence == self.target_forward and identity not in self.seen_layers:
                     self.seen_layers.add(identity)
                     self.active_layer, self.attention_call = layer_index, 0
+                    if inputs and isinstance(inputs[0], dict):
+                        for key in ("causal_seq", "full_only_seq", "action_seq"):
+                            self.watch(inputs[0].get(key), layer_index, f"layer_{key}", "input")
                 else:
                     self.active_layer = None
 
-            def leave(module, inputs, output):
+            def leave(module, inputs, output, layer_index=index):
+                if self.active_layer == layer_index and isinstance(output, tuple) and isinstance(output[0], dict):
+                    for key in ("causal_seq", "full_only_seq", "action_seq"):
+                        self.watch(output[0].get(key), layer_index, f"layer_{key}", "output")
                 self.active_layer = None
 
             layer.register_forward_pre_hook(enter)

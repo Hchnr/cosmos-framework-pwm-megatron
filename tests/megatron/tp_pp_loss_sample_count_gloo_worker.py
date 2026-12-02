@@ -104,7 +104,7 @@ def main():
         original = getattr(torch, name)
         setattr(planning.torch, name, lambda *a, _original=original, **kw: _original(*a, **{**kw, "device": "cpu"}))
     planning.LogicalDataLoader = lambda *args, **kwargs: Loader()
-    planning.batch_fingerprint = lambda raw: "same"
+    planning.batch_fingerprint = lambda raw, *, profile: "same"
     replay, records, totals = planning.preflight_update(
         Loader() if owner else None,
         slots,

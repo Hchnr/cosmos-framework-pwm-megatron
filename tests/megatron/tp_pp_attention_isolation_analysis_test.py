@@ -71,6 +71,15 @@ def test_replicated_and_changed_values_are_not_conflated():
     assert result["shard_axis"] is None
     assert result["maximum_absolute_error"] == 1
     assert result["relative_l2"] == pytest.approx(1 / (30**0.5))
+    assert result["bitwise_equal"] is False
+
+
+def test_bitwise_comparison_distinguishes_signed_zero():
+    result = compare(record(torch.tensor([0.0])), record(torch.tensor([-0.0])))
+    assert result["maximum_absolute_error"] == 0
+    assert result["bitwise_equal"] is False
+    assert result["mismatched_elements"] == 1
+    assert result["first_differing_index"] == [0]
 
 
 def test_rejects_nonfinite_and_unmappable_values():

@@ -82,6 +82,16 @@ def compare(reference, local):
     actual = _sample(local["value"], local_shape, scopes[1], target_rows)
     if axis is not None:
         expected = expected.narrow(axis, rank * local_shape[axis], local_shape[axis])
+    expected_bytes = (
+        expected.contiguous().reshape(-1).view(torch.uint8).reshape(expected.numel(), expected.element_size())
+    )
+    actual_bytes = actual.contiguous().reshape(-1).view(torch.uint8).reshape(actual.numel(), actual.element_size())
+    mismatched = (expected_bytes != actual_bytes).any(dim=1)
+    mismatch_count = int(mismatched.sum().item())
+    first_index = None
+    if mismatch_count:
+        flat_index = int(mismatched.nonzero()[0].item())
+        first_index = [int(index) for index in torch.unravel_index(torch.tensor(flat_index), expected.shape)]
     expected, actual = expected.double(), actual.double()
     if not bool(torch.isfinite(expected).all() and torch.isfinite(actual).all()):
         raise ValueError("Trace includes nonfinite tensor values")
@@ -96,6 +106,11 @@ def compare(reference, local):
         "native_shape": global_shape,
         "local_shape": local_shape,
         "scope": "full" if target_rows is None else {"first_last_dim0": target_rows},
+        "bitwise_equal": mismatch_count == 0,
+        "mismatched_elements": mismatch_count,
+        "first_differing_index": first_index,
+        "native_stride": reference.get("stride"),
+        "tp_stride": local.get("stride"),
         "relative_l2": (difference.norm() / expected.norm().clamp_min(1e-30)).item(),
         "maximum_absolute_error": difference.abs().max().item() if difference.numel() else 0.0,
     }

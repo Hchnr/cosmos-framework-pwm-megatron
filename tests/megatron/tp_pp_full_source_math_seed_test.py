@@ -34,6 +34,18 @@ def test_native_reference_requires_the_requested_seed():
             helper.validate_reference_seed(reference, 20261120)
 
 
+def test_rng_snapshot_does_not_advance_host_generators():
+    random.seed(123)
+    np.random.seed(123)
+    torch.manual_seed(123)
+    before = helper.rng_snapshot(cuda=False)
+    assert helper.rng_snapshot(cuda=False) == before
+    random.random()
+    assert helper.rng_snapshot(cuda=False)["python"] != before["python"]
+    assert helper.rng_snapshot(cuda=False)["numpy"] == before["numpy"]
+    assert helper.rng_snapshot(cuda=False)["torch_cpu"] == before["torch_cpu"]
+
+
 def test_cli_seeds_host_rng_before_native_configuration(monkeypatch):
     seen = []
 
