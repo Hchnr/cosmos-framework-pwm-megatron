@@ -1,0 +1,152 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: OpenMDW-1.1
+"""Bounded single-GPU cuBLASLt probe of a captured TP2 action K projection.
+
+Only after original native and local outputs reproduce bitwise, compare up to
+16 heuristics at each of two fixed workspace caps. A local hit is diagnostic,
+not a production implementation or full-model acceptance.
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+
+import torch
+import torch.nn.functional as F
+from tp_pp_single_gpu_layer_exact import exact, sha256
+from tp_pp_tp2_kproj_width_replay import measure
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", type=Path, required=True)
+    parser.add_argument("--trace", type=Path, required=True)
+    parser.add_argument("--trace-report-sha256", required=True)
+    parser.add_argument("--helper-dir", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if os.environ.get("CUBLAS_WORKSPACE_CONFIG") != ":4096:8":
+        parser.error("expected deterministic cuBLAS workspace")
+    args.output.mkdir(parents=True, exist_ok=False)
+    torch.cuda.set_device(0)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.use_deterministic_algorithms(True)
+    trace_report = args.trace / "report.json"
+    if sha256(trace_report) != args.trace_report_sha256:
+        raise ValueError("Trace report identity mismatch")
+    trace = json.loads(trace_report.read_text())
+    if not trace["native_trace_aa"] or not trace["tp_trace_aa"]:
+        raise ValueError("Trace A/A missing")
+    manifest_path = args.bundle / "manifest.json"
+    entry = json.loads(manifest_path.read_text())["parameters"][
+        "net.language_model.model.layers.0.action_block_moe_gen_action.k_proj.weight"
+    ]
+    library = Path(
+        "/share-mixed/project/eai_pwm/home/hcr/venv/cosmos-framework-pwm-cu130-train/lib/python3.13/site-packages/nvidia/cu13/lib/libcublasLt.so.13"
+    ).resolve()
+    sources = [
+        manifest_path,
+        trace_report,
+        library,
+        *[args.helper_dir / name for name in ("lt_api.py", "geometry.py", "lt_probe.cc", "lt_probe.so")],
+        args.trace / "native/layer00.action_block_moe_gen_action_k_proj.input.rank0.pt",
+        args.trace / "native/layer00.action_block_moe_gen_action_k_proj.output.rank0.pt",
+    ]
+    for rank in range(2):
+        sources.extend(
+            (
+                args.trace / f"tp/layer00.action_block_moe_gen_action_k_proj.input.rank{rank}.pt",
+                args.trace / f"tp/layer00.action_block_moe_gen_action_k_proj.output.rank{rank}.pt",
+                args.bundle / entry["shards"][rank]["path"],
+            )
+        )
+    hashes = {str(path): sha256(path) for path in sources}
+    sys.path.insert(0, str(args.helper_dir))
+    import lt_api
+
+    def value(path):
+        return torch.load(path, map_location="cpu", weights_only=False)["value"].cuda()
+
+    x = value(args.trace / "native/layer00.action_block_moe_gen_action_k_proj.input.rank0.pt")
+    native = value(args.trace / "native/layer00.action_block_moe_gen_action_k_proj.output.rank0.pt")
+    xs = [value(args.trace / f"tp/layer00.action_block_moe_gen_action_k_proj.input.rank{rank}.pt") for rank in range(2)]
+    saved = [
+        value(args.trace / f"tp/layer00.action_block_moe_gen_action_k_proj.output.rank{rank}.pt") for rank in range(2)
+    ]
+    weights = [
+        torch.load(args.bundle / entry["shards"][rank]["path"], map_location="cpu", weights_only=False, mmap=True)[
+            "state"
+        ]["master_param"]
+        .float()
+        .cuda()
+        for rank in range(2)
+    ]
+    full = F.linear(x, torch.cat(weights, dim=0))
+    local = [F.linear(xs[i], weights[i]) for i in range(2)]
+    prereq = {
+        "native": exact(full, native),
+        "local": [exact(local[i], saved[i]) for i in range(2)],
+        "inputs": [exact(x, xs[i]) for i in range(2)],
+    }
+    result = {
+        "scope": "bounded TP2 action K projection cuBLASLt heuristic replay; one captured input",
+        "training_acceptance": False,
+        "prerequisites": prereq,
+        "source_sha256": hashes,
+        "cases": [],
+    }
+    if not prereq["native"] or not all(prereq["local"]) or not all(prereq["inputs"]):
+        raise ValueError("Original outputs did not reproduce; no algorithm search allowed")
+    start = time.monotonic()
+    for rank in range(2):
+        for workspace in (16384, 4194304):
+            probe = lt_api.Probe(x, weights[rank], 16, workspace)
+            try:
+                count = len(probe)
+                if count == 0:
+                    raise ValueError("No heuristic candidates")
+                for index in range(count):
+                    if time.monotonic() - start > 120:
+                        raise TimeoutError("Probe deadline")
+                    out = torch.empty((6, 512), device="cuda", dtype=torch.float32)
+                    probe.run(index, out)
+                    probe.synchronize()
+                    metrics = measure(native[:, rank * 512 : (rank + 1) * 512], out)
+                    path = args.output / f"rank{rank}.ws{workspace}.candidate{index}.pt"
+                    torch.save(out.cpu(), path)
+                    result["cases"].append(
+                        {
+                            "rank": rank,
+                            "workspace": workspace,
+                            "index": index,
+                            "algorithm": probe.metadata(index),
+                            "metrics": metrics,
+                            "output_sha256": sha256(path),
+                        }
+                    )
+            finally:
+                probe.close()
+    mapped = {
+        str(Path(line.split()[-1]).resolve())
+        for line in Path("/proc/self/maps").read_text().splitlines()
+        if "libcublasLt.so" in line and line.split()[-1].startswith("/")
+    }
+    result["mapped_cublaslt"] = sorted(mapped)
+    result["source_postcheck_passed"] = mapped == {str(library)} and all(
+        sha256(Path(path)) == digest for path, digest in hashes.items()
+    )
+    result["completed"] = len(result["cases"]) >= 4 and result["source_postcheck_passed"]
+    result["exact_count"] = sum(case["metrics"]["bitwise_equal"] for case in result["cases"])
+    (args.output / "report.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    if not result["completed"]:
+        raise SystemExit("Probe or identity check failed")
+
+
+if __name__ == "__main__":
+    main()
