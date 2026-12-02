@@ -1,0 +1,22 @@
+[
+  {
+    "microbatch": 1,
+    "observed": 0.3234009616695125,
+    "replayed": 0.32340101241727565,
+    "native_residual": 1.5840357897690624e-05,
+    "tp_residual": 2.2436596895237342e-05,
+    "upstream_only": 0.32339784467297067,
+    "weight_only": 0.00014000012633080553,
+    "upstream_relative_l2_percent": 0.3188276134937063
+  },
+  {
+    "microbatch": 2,
+    "observed": 0.03326616260656025,
+    "replayed": 0.033267275078431344,
+    "native_residual": 1.540370986476883e-05,
+    "tp_residual": 2.1332297788777187e-05,
+    "upstream_only": 0.03327038196790912,
+    "weight_only": 5.285063531497011e-05,
+    "upstream_relative_l2_percent": 0.03016389347411217
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "clipped_gradient_percent": 0.31815716749924033,
+  "observed_update_percent": 0.14701335375394406,
+  "replayed_update_percent": 0.1467155833597193,
+  "gradient_only_percent": 0.1484292116883195,
+  "prior_state_only_percent": 0.007758057515241169,
+  "native_residual_percent": 0.007680938557944383,
+  "tp_residual_percent": 0.007679787374775888
+}

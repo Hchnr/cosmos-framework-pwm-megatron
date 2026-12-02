@@ -1,0 +1,26 @@
+[
+  {
+    "step": 1,
+    "gradient_relative_l2_percent": 0.029417292150513245,
+    "norm_ratio": 1.0002880242564665,
+    "parallel_percent": 0.028802242551329016,
+    "orthogonal_percent": 0.006052240061206455,
+    "unit_normalized_difference_percent": 0.0060504973711998635
+  },
+  {
+    "step": 2,
+    "gradient_relative_l2_percent": 0.1437761055215843,
+    "norm_ratio": 0.999931346825375,
+    "parallel_percent": -0.0069684399713554335,
+    "orthogonal_percent": 0.14360736470701563,
+    "unit_normalized_difference_percent": 0.14361726151416646
+  },
+  {
+    "step": 3,
+    "gradient_relative_l2_percent": 10.916545788631236,
+    "norm_ratio": 0.9888601841882099,
+    "parallel_percent": -1.7036316571146792,
+    "orthogonal_percent": 10.78279227877534,
+    "unit_normalized_difference_percent": 10.920555539068447
+  }
+]

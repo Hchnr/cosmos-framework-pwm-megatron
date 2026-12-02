@@ -1,0 +1,28 @@
+[
+  {
+    "forward": 2,
+    "mask_equal": true,
+    "observed_percent": 0.0006031823921154051,
+    "replayed_percent": 0.0006003703012538209,
+    "native_residual_percent": 1.4827588218368674e-05,
+    "tp_residual_percent": 1.4232760747280899e-05,
+    "single_input_percent": {
+      "query": 0.0005702979796461155,
+      "key": 2.3169923689334596e-05,
+      "value": 5.749217812060869e-05
+    }
+  },
+  {
+    "forward": 4,
+    "mask_equal": true,
+    "observed_percent": 0.008737182601102704,
+    "replayed_percent": 0.008738304529407928,
+    "native_residual_percent": 1.2319839198448649e-05,
+    "tp_residual_percent": 1.2409907382328892e-05,
+    "single_input_percent": {
+      "query": 0.008199588934450854,
+      "key": 0.00047723748143649043,
+      "value": 0.0006400309693885048
+    }
+  }
+]

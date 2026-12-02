@@ -1,0 +1,20 @@
+[
+  {
+    "projection": "q",
+    "native_tp_percent": 4.158866365137837e-05,
+    "native_fp64_percent": 3.832060315617548e-05,
+    "tp_fp64_percent": 2.256767263809553e-05
+  },
+  {
+    "projection": "k",
+    "native_tp_percent": 2.4304707557680262e-05,
+    "native_fp64_percent": 2.1414918002080696e-05,
+    "tp_fp64_percent": 1.3332601227157356e-05
+  },
+  {
+    "projection": "v",
+    "native_tp_percent": 3.687753154220552e-05,
+    "native_fp64_percent": 3.20532647113681e-05,
+    "tp_fp64_percent": 2.143203719701178e-05
+  }
+]

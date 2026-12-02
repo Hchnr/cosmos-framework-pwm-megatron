@@ -1,0 +1,22 @@
+[
+  {
+    "step": 2,
+    "input_percent": 0.00012238746488094714,
+    "output_percent": 0.0002099489734721795,
+    "after_rope_percent": 0.00020990137759773395,
+    "native_residual_percent": 5.589251447588149e-06,
+    "tp_residual_percent": 5.604002873921812e-06,
+    "input_only_percent": 0.00020973877282592189,
+    "weight_only_percent": 9.203286725805256e-07
+  },
+  {
+    "step": 3,
+    "input_percent": 0.0019970555380522696,
+    "output_percent": 0.002631056797641967,
+    "after_rope_percent": 0.0026311779724510504,
+    "native_residual_percent": 5.821359827197427e-06,
+    "tp_residual_percent": 5.682001252092077e-06,
+    "input_only_percent": 0.002629417841165696,
+    "weight_only_percent": 1.8709275114765567e-05
+  }
+]

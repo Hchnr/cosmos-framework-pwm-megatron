@@ -1,0 +1,20 @@
+[
+  {
+    "microbatch": 1,
+    "observed": 0.34059003280238903,
+    "replayed": 0.34059296199110384,
+    "native_residual": 6.009395065110313e-06,
+    "tp_residual": 4.927024456068731e-06,
+    "upstream_only": 0.34100617190813204,
+    "activations_only": 0.0011836651638200898
+  },
+  {
+    "microbatch": 2,
+    "observed": 0.0343915113218138,
+    "replayed": 0.03439117332344366,
+    "native_residual": 6.724277201638868e-06,
+    "tp_residual": 5.835196844908661e-06,
+    "upstream_only": 0.03437403885914916,
+    "activations_only": 0.00021752705203512205
+  }
+]

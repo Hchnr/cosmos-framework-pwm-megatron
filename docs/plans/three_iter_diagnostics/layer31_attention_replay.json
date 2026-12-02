@@ -1,0 +1,178 @@
+[
+  {
+    "query_gradient_percent": {
+      "observed": 0.15786828109837325,
+      "replayed": 0.15787491012152705,
+      "native_residual": 7.014651898274988e-05,
+      "tp_residual": 7.474911777456735e-05,
+      "upstream_only": 0.1616272851091514,
+      "activations_only": 0.05374995546296912
+    },
+    "key_gradient_percent": {
+      "observed": 0.16213127830725976,
+      "replayed": 0.16214961857514473,
+      "native_residual": 0.0001315147509138341,
+      "tp_residual": 0.00020748905461670595,
+      "upstream_only": 0.1628911332016538,
+      "activations_only": 0.06823545345566792
+    },
+    "value_gradient_percent": {
+      "observed": 0.12491158798669116,
+      "replayed": 0.12490774267941232,
+      "native_residual": 7.914797622176057e-05,
+      "tp_residual": 0.00011968250322542868,
+      "upstream_only": 0.12359355686358384,
+      "activations_only": 0.02128910503612369
+    },
+    "token0_percent": {
+      "observed": 0.015243571595869237,
+      "replayed": 0.015233006728056638,
+      "query": 0.012369702495987534,
+      "key": 0.004245436562591757,
+      "value": 0.0040211322420732
+    },
+    "forward": 2,
+    "mask_equal": true,
+    "observed_percent": 0.02945373402396447,
+    "replayed_percent": 0.02945022324070343,
+    "native_residual_percent": 2.8179169811038873e-05,
+    "tp_residual_percent": 3.1528001447653446e-05,
+    "single_input_percent": {
+      "query": 0.023419710806900862,
+      "key": 0.0067332242059941014,
+      "value": 0.013008909417275205
+    }
+  },
+  {
+    "query_gradient_percent": {
+      "observed": 0.04894987263276558,
+      "replayed": 0.048941596037176245,
+      "native_residual": 7.283137649354816e-05,
+      "tp_residual": 8.554059992027228e-05,
+      "upstream_only": 0.04209399135860505,
+      "activations_only": 0.03556024018081678
+    },
+    "key_gradient_percent": {
+      "observed": 0.04900287040970692,
+      "replayed": 0.04905695017503064,
+      "native_residual": 0.000729025605433061,
+      "tp_residual": 0.001029335673649028,
+      "upstream_only": 0.036777809003595736,
+      "activations_only": 0.046235311641910234
+    },
+    "value_gradient_percent": {
+      "observed": 0.033321606086923715,
+      "replayed": 0.03331106077743651,
+      "native_residual": 0.0010380554337971898,
+      "tp_residual": 0.0017542780260379,
+      "upstream_only": 0.03210294396122203,
+      "activations_only": 0.00883123616144632
+    },
+    "token0_percent": {
+      "observed": 0.005987925747034,
+      "replayed": 0.005993390650790315,
+      "query": 0.0041749726173642915,
+      "key": 0.0017934746656023551,
+      "value": 0.003657023609244491
+    },
+    "forward": 3,
+    "mask_equal": true,
+    "observed_percent": 0.01167711463960595,
+    "replayed_percent": 0.0116790871178057,
+    "native_residual_percent": 0.00016087473374991245,
+    "tp_residual_percent": 0.00024028151658329102,
+    "single_input_percent": {
+      "query": 0.011277225824382547,
+      "key": 0.0017074601950567915,
+      "value": 0.0027765561570626414
+    }
+  },
+  {
+    "query_gradient_percent": {
+      "observed": 6.407989741844812,
+      "replayed": 6.407991299908339,
+      "native_residual": 0.0001059727288111588,
+      "tp_residual": 7.402351093203009e-05,
+      "upstream_only": 6.482156832529568,
+      "activations_only": 0.8296909197243509
+    },
+    "key_gradient_percent": {
+      "observed": 6.778521329986916,
+      "replayed": 6.778544693711215,
+      "native_residual": 0.00016569547770708214,
+      "tp_residual": 0.00035500784822704965,
+      "upstream_only": 6.759946041663436,
+      "activations_only": 1.1549583665447487
+    },
+    "value_gradient_percent": {
+      "observed": 4.2344484882815685,
+      "replayed": 4.234402261797983,
+      "native_residual": 0.0005449763629897964,
+      "tp_residual": 0.0008875095834541399,
+      "upstream_only": 4.202340490931729,
+      "activations_only": 0.5135066089750496
+    },
+    "token0_percent": {
+      "observed": 4.862616527155442,
+      "replayed": 4.862603691897516,
+      "query": 4.113147725199812,
+      "key": 0.8250517843694014,
+      "value": 0.6242632852515545
+    },
+    "forward": 4,
+    "mask_equal": true,
+    "observed_percent": 1.2617381032534176,
+    "replayed_percent": 1.2617323228307677,
+    "native_residual_percent": 7.151018229857798e-05,
+    "tp_residual_percent": 0.00010886338875836398,
+    "single_input_percent": {
+      "query": 1.060167642587322,
+      "key": 0.2306657292068511,
+      "value": 0.22171144082143435
+    }
+  },
+  {
+    "query_gradient_percent": {
+      "observed": 0.7202265305864658,
+      "replayed": 0.7202295007840886,
+      "native_residual": 9.514249681221357e-05,
+      "tp_residual": 9.814293336099132e-05,
+      "upstream_only": 0.6783191866084476,
+      "activations_only": 0.46052180176231394
+    },
+    "key_gradient_percent": {
+      "observed": 0.7986142852236622,
+      "replayed": 0.7985946975372566,
+      "native_residual": 0.0002075064723359288,
+      "tp_residual": 0.0001304164349954196,
+      "upstream_only": 0.5938942909721177,
+      "activations_only": 0.6054476940726965
+    },
+    "value_gradient_percent": {
+      "observed": 0.4903939927169231,
+      "replayed": 0.49027823202183757,
+      "native_residual": 0.0006845299787699661,
+      "tp_residual": 0.000706281320147861,
+      "upstream_only": 0.4563421177977452,
+      "activations_only": 0.1776122502933303
+    },
+    "token0_percent": {
+      "observed": 0.23783694211549386,
+      "replayed": 0.23784173362702632,
+      "query": 0.22204639022908473,
+      "key": 0.06500690621035722,
+      "value": 0.1087550989415183
+    },
+    "forward": 5,
+    "mask_equal": true,
+    "observed_percent": 0.6615762704034452,
+    "replayed_percent": 0.6615624044098399,
+    "native_residual_percent": 5.02170804755224e-05,
+    "tp_residual_percent": 5.509427239851243e-05,
+    "single_input_percent": {
+      "query": 0.6487638445920387,
+      "key": 0.08433357901798418,
+      "value": 0.09154118005788638
+    }
+  }
+]

@@ -1,0 +1,76 @@
+[
+  {
+    "step": "second",
+    "slot": 0,
+    "local_row3_percent": 0.00032604679992578536,
+    "trajectory_row3_percent": 0.3195250726580715,
+    "arms_row3_percent": {
+      "video_input": 0.3016242270733912,
+      "action_input": 0.0036687272915237493,
+      "both_inputs": 0.3016120214804807,
+      "video_upstream": 0.055261369586442476,
+      "action_upstream": 0.0027854654313558885,
+      "both_upstreams": 0.05534378824895367,
+      "all_signals": 0.31784665409008817,
+      "all_signals_native_weights": 0.3197687117371332
+    },
+    "source": "/opt/cosmos-tp-frozen-reference-20261130/layer32_second_native_sensitivity_v1/result.json"
+  },
+  {
+    "step": "second",
+    "slot": 1,
+    "local_row3_percent": 0.00018996598103683166,
+    "trajectory_row3_percent": 0.047246766009981615,
+    "arms_row3_percent": {
+      "video_input": 0.021427114125242244,
+      "action_input": 0.000722799422095274,
+      "both_inputs": 0.021471166923064465,
+      "video_upstream": 0.04967865832261306,
+      "action_upstream": 0.0007588225898040478,
+      "both_upstreams": 0.04970064534710765,
+      "all_signals": 0.047211028139760344,
+      "all_signals_native_weights": 0.047223918401872046
+    },
+    "source": "/opt/cosmos-tp-frozen-reference-20261130/layer32_second_native_sensitivity_v1/result.json"
+  },
+  {
+    "step": "third",
+    "slot": 0,
+    "local_row3_percent": 0.0002207857013723481,
+    "trajectory_row3_percent": 10.628428452804032,
+    "arms_row3_percent": {
+      "video_input": 10.793210199195912,
+      "action_input": 0.020704869603816373,
+      "both_inputs": 10.789089647033162,
+      "video_upstream": 0.7700862558822273,
+      "action_upstream": 0.0111610162639971,
+      "both_upstreams": 0.770807232556075,
+      "all_signals": 10.737425627125276,
+      "all_signals_native_weights": 10.684579877212727,
+      "token3_input": 10.695020075495911,
+      "token3_upstream": 0.769175979561459,
+      "token3_both": 10.642654245321301
+    },
+    "source": "/opt/cosmos-tp-frozen-reference-20261130/layer32_third_native_sensitivity_v1/result.json"
+  },
+  {
+    "step": "third",
+    "slot": 1,
+    "local_row3_percent": 8.114254057378297e-05,
+    "trajectory_row3_percent": 0.4242679694938489,
+    "arms_row3_percent": {
+      "video_input": 0.18939126465732442,
+      "action_input": 0.009900096848721958,
+      "both_inputs": 0.18858020979577603,
+      "video_upstream": 0.37331865071567893,
+      "action_upstream": 0.006952619026359871,
+      "both_upstreams": 0.3735650617599967,
+      "all_signals": 0.4222919988177915,
+      "all_signals_native_weights": 0.4243667878583794,
+      "token3_input": 0.1871622316159253,
+      "token3_upstream": 0.3725867192870867,
+      "token3_both": 0.4213949778140229
+    },
+    "source": "/opt/cosmos-tp-frozen-reference-20261130/layer32_third_native_sensitivity_v1/result.json"
+  }
+]
