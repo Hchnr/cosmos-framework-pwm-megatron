@@ -1,0 +1,34 @@
+[
+  {
+    "module": "vae2llm",
+    "calls": 2,
+    "captured_gradient_percent": 0.030204560607671738,
+    "replayed_percent": 0.030204494390015806,
+    "residuals": [
+      {
+        "scale": 0.9999999997996114,
+        "residual_percent": 3.8129029582856376e-06
+      },
+      {
+        "scale": 1.0000000004858953,
+        "residual_percent": 3.821790282072974e-06
+      }
+    ]
+  },
+  {
+    "module": "time_embedder.mlp.0",
+    "calls": 2,
+    "captured_gradient_percent": 0.028989607468247414,
+    "replayed_percent": 0.028989972005143957,
+    "residuals": [
+      {
+        "scale": 1.000000001129047,
+        "residual_percent": 3.3710986704307737e-06
+      },
+      {
+        "scale": 0.9999999998392979,
+        "residual_percent": 3.379425417891984e-06
+      }
+    ]
+  }
+]

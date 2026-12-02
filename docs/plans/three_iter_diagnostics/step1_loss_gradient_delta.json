@@ -1,0 +1,28 @@
+[
+  {
+    "microbatch": 1,
+    "shape": [
+      2,
+      192
+    ],
+    "active_delta_rows": 2,
+    "fitted_scale": [
+      0.0026024829897175927,
+      0.0026050485273026894
+    ],
+    "delta_residual_percent": 1.0744498562535219
+  },
+  {
+    "microbatch": 2,
+    "shape": [
+      2,
+      192
+    ],
+    "active_delta_rows": 2,
+    "fitted_scale": [
+      0.002602311828676703,
+      0.0026063316322893896
+    ],
+    "delta_residual_percent": 0.5914507094706727
+  }
+]

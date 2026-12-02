@@ -1,0 +1,1082 @@
+[
+  {
+    "microbatch": 1,
+    "layer": 36,
+    "received": {
+      "absolute_l2": 3.0726908416341002e-06,
+      "relative_l2_percent": 0.029510091859504473,
+      "source_line": 16668
+    },
+    "returned": {
+      "absolute_l2": 5.2913079399017874e-06,
+      "relative_l2_percent": 0.03285319316824368,
+      "source_line": 16666
+    },
+    "absolute_growth": 2.218617098267687e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 35,
+    "received": {
+      "absolute_l2": 5.2913079399017874e-06,
+      "relative_l2_percent": 0.03285319316824368,
+      "source_line": 16513
+    },
+    "returned": {
+      "absolute_l2": 1.1103836643349928e-05,
+      "relative_l2_percent": 0.05038250413107665,
+      "source_line": 16511
+    },
+    "absolute_growth": 5.812528703448141e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 34,
+    "received": {
+      "absolute_l2": 1.1103836643349928e-05,
+      "relative_l2_percent": 0.05038250413107665,
+      "source_line": 16358
+    },
+    "returned": {
+      "absolute_l2": 1.1404915555730579e-05,
+      "relative_l2_percent": 0.05589120243119155,
+      "source_line": 16356
+    },
+    "absolute_growth": 3.010789123806508e-07
+  },
+  {
+    "microbatch": 1,
+    "layer": 33,
+    "received": {
+      "absolute_l2": 1.1404915555730579e-05,
+      "relative_l2_percent": 0.05589120243119155,
+      "source_line": 16203
+    },
+    "returned": {
+      "absolute_l2": 6.573355579989926e-05,
+      "relative_l2_percent": 0.2882450177557675,
+      "source_line": 16201
+    },
+    "absolute_growth": 5.4328640244168675e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 32,
+    "received": {
+      "absolute_l2": 6.573355579989926e-05,
+      "relative_l2_percent": 0.2882450177557675,
+      "source_line": 16048
+    },
+    "returned": {
+      "absolute_l2": 7.703748351360174e-05,
+      "relative_l2_percent": 0.19604055560779515,
+      "source_line": 16046
+    },
+    "absolute_growth": 1.1303927713702486e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 31,
+    "received": {
+      "absolute_l2": 7.703748351360174e-05,
+      "relative_l2_percent": 0.19604055560779515,
+      "source_line": 15893
+    },
+    "returned": {
+      "absolute_l2": 7.406825030761172e-05,
+      "relative_l2_percent": 0.20102088248412925,
+      "source_line": 15891
+    },
+    "absolute_growth": -2.9692332059900193e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 30,
+    "received": {
+      "absolute_l2": 7.406825030761172e-05,
+      "relative_l2_percent": 0.20102088248412925,
+      "source_line": 15738
+    },
+    "returned": {
+      "absolute_l2": 6.937134556682575e-05,
+      "relative_l2_percent": 0.18789919831577356,
+      "source_line": 15736
+    },
+    "absolute_growth": -4.696904740785976e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 29,
+    "received": {
+      "absolute_l2": 6.937134556682575e-05,
+      "relative_l2_percent": 0.18789919831577356,
+      "source_line": 15583
+    },
+    "returned": {
+      "absolute_l2": 0.00010099615654372596,
+      "relative_l2_percent": 0.28095208109989606,
+      "source_line": 15581
+    },
+    "absolute_growth": 3.162481097690021e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 28,
+    "received": {
+      "absolute_l2": 0.00010099615654372596,
+      "relative_l2_percent": 0.28095208109989606,
+      "source_line": 15428
+    },
+    "returned": {
+      "absolute_l2": 9.636745959803273e-05,
+      "relative_l2_percent": 0.29548350354564196,
+      "source_line": 15426
+    },
+    "absolute_growth": -4.628696945693225e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 27,
+    "received": {
+      "absolute_l2": 9.636745959803273e-05,
+      "relative_l2_percent": 0.29548350354564196,
+      "source_line": 15273
+    },
+    "returned": {
+      "absolute_l2": 9.268246880942271e-05,
+      "relative_l2_percent": 0.2447044872599387,
+      "source_line": 15271
+    },
+    "absolute_growth": -3.684990788610024e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 26,
+    "received": {
+      "absolute_l2": 9.268246880942271e-05,
+      "relative_l2_percent": 0.2447044872599387,
+      "source_line": 15118
+    },
+    "returned": {
+      "absolute_l2": 8.055782162319158e-05,
+      "relative_l2_percent": 0.22411510796707712,
+      "source_line": 15116
+    },
+    "absolute_growth": -1.2124647186231128e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 25,
+    "received": {
+      "absolute_l2": 8.055782162319158e-05,
+      "relative_l2_percent": 0.22411510796707712,
+      "source_line": 14963
+    },
+    "returned": {
+      "absolute_l2": 8.351510089459228e-05,
+      "relative_l2_percent": 0.23107475150385856,
+      "source_line": 14961
+    },
+    "absolute_growth": 2.957279271400702e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 24,
+    "received": {
+      "absolute_l2": 8.351510089459228e-05,
+      "relative_l2_percent": 0.23107475150385856,
+      "source_line": 14808
+    },
+    "returned": {
+      "absolute_l2": 7.578627391769595e-05,
+      "relative_l2_percent": 0.22360484841025965,
+      "source_line": 14806
+    },
+    "absolute_growth": -7.728826976896336e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 23,
+    "received": {
+      "absolute_l2": 7.578627391769595e-05,
+      "relative_l2_percent": 0.22360484841025965,
+      "source_line": 14653
+    },
+    "returned": {
+      "absolute_l2": 7.070099894205517e-05,
+      "relative_l2_percent": 0.22065833027073234,
+      "source_line": 14651
+    },
+    "absolute_growth": -5.085274975640778e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 22,
+    "received": {
+      "absolute_l2": 7.070099894205517e-05,
+      "relative_l2_percent": 0.22065833027073234,
+      "source_line": 14498
+    },
+    "returned": {
+      "absolute_l2": 6.650212607407607e-05,
+      "relative_l2_percent": 0.22136810137748103,
+      "source_line": 14496
+    },
+    "absolute_growth": -4.198872867979098e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 21,
+    "received": {
+      "absolute_l2": 6.650212607407607e-05,
+      "relative_l2_percent": 0.22136810137748103,
+      "source_line": 14343
+    },
+    "returned": {
+      "absolute_l2": 6.160038285657692e-05,
+      "relative_l2_percent": 0.22049836992886201,
+      "source_line": 14341
+    },
+    "absolute_growth": -4.9017432174991535e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 20,
+    "received": {
+      "absolute_l2": 6.160038285657692e-05,
+      "relative_l2_percent": 0.22049836992886201,
+      "source_line": 14188
+    },
+    "returned": {
+      "absolute_l2": 5.762266868357757e-05,
+      "relative_l2_percent": 0.2198698325235858,
+      "source_line": 14186
+    },
+    "absolute_growth": -3.97771417299935e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 19,
+    "received": {
+      "absolute_l2": 5.762266868357757e-05,
+      "relative_l2_percent": 0.2198698325235858,
+      "source_line": 14033
+    },
+    "returned": {
+      "absolute_l2": 5.537615342055985e-05,
+      "relative_l2_percent": 0.22351106959334865,
+      "source_line": 14031
+    },
+    "absolute_growth": -2.246515263017717e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 18,
+    "received": {
+      "absolute_l2": 5.537615342055985e-05,
+      "relative_l2_percent": 0.22351106959334865,
+      "source_line": 13878
+    },
+    "returned": {
+      "absolute_l2": 5.360601621896506e-05,
+      "relative_l2_percent": 0.22721849565113245,
+      "source_line": 13876
+    },
+    "absolute_growth": -1.7701372015947899e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 17,
+    "received": {
+      "absolute_l2": 5.360601621896506e-05,
+      "relative_l2_percent": 0.22721849565113245,
+      "source_line": 13723
+    },
+    "returned": {
+      "absolute_l2": 5.4798375211931755e-05,
+      "relative_l2_percent": 0.22679965734978694,
+      "source_line": 13721
+    },
+    "absolute_growth": 1.1923589929666926e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 16,
+    "received": {
+      "absolute_l2": 5.4798375211931755e-05,
+      "relative_l2_percent": 0.22679965734978694,
+      "source_line": 13568
+    },
+    "returned": {
+      "absolute_l2": 0.00011220962437421831,
+      "relative_l2_percent": 0.3154504358482925,
+      "source_line": 13566
+    },
+    "absolute_growth": 5.741124916228656e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 15,
+    "received": {
+      "absolute_l2": 0.00011220962437421831,
+      "relative_l2_percent": 0.3154504358482925,
+      "source_line": 13413
+    },
+    "returned": {
+      "absolute_l2": 0.0001253352260650227,
+      "relative_l2_percent": 0.330564821500171,
+      "source_line": 13411
+    },
+    "absolute_growth": 1.3125601690804393e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 14,
+    "received": {
+      "absolute_l2": 0.0001253352260650227,
+      "relative_l2_percent": 0.330564821500171,
+      "source_line": 13258
+    },
+    "returned": {
+      "absolute_l2": 0.00013394200766973893,
+      "relative_l2_percent": 0.30363305313193045,
+      "source_line": 13256
+    },
+    "absolute_growth": 8.60678160471623e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 13,
+    "received": {
+      "absolute_l2": 0.00013394200766973893,
+      "relative_l2_percent": 0.30363305313193045,
+      "source_line": 13103
+    },
+    "returned": {
+      "absolute_l2": 0.00012655015393308534,
+      "relative_l2_percent": 0.2937168176250705,
+      "source_line": 13101
+    },
+    "absolute_growth": -7.3918537366535946e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 12,
+    "received": {
+      "absolute_l2": 0.00012655015393308534,
+      "relative_l2_percent": 0.2937168176250705,
+      "source_line": 12948
+    },
+    "returned": {
+      "absolute_l2": 0.00015541448003650259,
+      "relative_l2_percent": 0.31097511654879395,
+      "source_line": 12946
+    },
+    "absolute_growth": 2.8864326103417246e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 11,
+    "received": {
+      "absolute_l2": 0.00015541448003650259,
+      "relative_l2_percent": 0.31097511654879395,
+      "source_line": 12793
+    },
+    "returned": {
+      "absolute_l2": 0.00018237614551662844,
+      "relative_l2_percent": 0.32026822108540165,
+      "source_line": 12791
+    },
+    "absolute_growth": 2.6961665480125855e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 10,
+    "received": {
+      "absolute_l2": 0.00018237614551662844,
+      "relative_l2_percent": 0.32026822108540165,
+      "source_line": 12638
+    },
+    "returned": {
+      "absolute_l2": 0.00020111302748867315,
+      "relative_l2_percent": 0.32743277799042986,
+      "source_line": 12636
+    },
+    "absolute_growth": 1.8736881972044705e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 9,
+    "received": {
+      "absolute_l2": 0.00020111302748867315,
+      "relative_l2_percent": 0.32743277799042986,
+      "source_line": 12483
+    },
+    "returned": {
+      "absolute_l2": 0.00021017748346504673,
+      "relative_l2_percent": 0.3279142772526552,
+      "source_line": 12481
+    },
+    "absolute_growth": 9.064455976373582e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 8,
+    "received": {
+      "absolute_l2": 0.00021017748346504673,
+      "relative_l2_percent": 0.3279142772526552,
+      "source_line": 12328
+    },
+    "returned": {
+      "absolute_l2": 0.0002176413517988138,
+      "relative_l2_percent": 0.3220506622420115,
+      "source_line": 12326
+    },
+    "absolute_growth": 7.4638683337670654e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 7,
+    "received": {
+      "absolute_l2": 0.0002176413517988138,
+      "relative_l2_percent": 0.3220506622420115,
+      "source_line": 12173
+    },
+    "returned": {
+      "absolute_l2": 0.00022139341685057846,
+      "relative_l2_percent": 0.3291215178251817,
+      "source_line": 12171
+    },
+    "absolute_growth": 3.752065051764662e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 6,
+    "received": {
+      "absolute_l2": 0.00022139341685057846,
+      "relative_l2_percent": 0.3291215178251817,
+      "source_line": 12018
+    },
+    "returned": {
+      "absolute_l2": 0.00021527134819497953,
+      "relative_l2_percent": 0.3292696711841146,
+      "source_line": 12016
+    },
+    "absolute_growth": -6.1220686555989265e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 5,
+    "received": {
+      "absolute_l2": 0.00021527134819497953,
+      "relative_l2_percent": 0.3292696711841146,
+      "source_line": 11863
+    },
+    "returned": {
+      "absolute_l2": 0.0002123130654017284,
+      "relative_l2_percent": 0.32948528625044843,
+      "source_line": 11861
+    },
+    "absolute_growth": -2.958282793251118e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 4,
+    "received": {
+      "absolute_l2": 0.0002123130654017284,
+      "relative_l2_percent": 0.32948528625044843,
+      "source_line": 11708
+    },
+    "returned": {
+      "absolute_l2": 0.0002632082513572741,
+      "relative_l2_percent": 0.3124878524739844,
+      "source_line": 11706
+    },
+    "absolute_growth": 5.089518595554569e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 3,
+    "received": {
+      "absolute_l2": 0.0002632082513572741,
+      "relative_l2_percent": 0.3124878524739844,
+      "source_line": 11553
+    },
+    "returned": {
+      "absolute_l2": 0.0002835276612108632,
+      "relative_l2_percent": 0.31882761349370664,
+      "source_line": 11551
+    },
+    "absolute_growth": 2.031940985358909e-05
+  },
+  {
+    "microbatch": 1,
+    "layer": 2,
+    "received": {
+      "absolute_l2": 0.0002835276612108632,
+      "relative_l2_percent": 0.31882761349370664,
+      "source_line": 11398
+    },
+    "returned": {
+      "absolute_l2": 0.00028886127553571665,
+      "relative_l2_percent": 0.31688701785699674,
+      "source_line": 11396
+    },
+    "absolute_growth": 5.3336143248534636e-06
+  },
+  {
+    "microbatch": 1,
+    "layer": 1,
+    "received": {
+      "absolute_l2": 0.00028886127553571665,
+      "relative_l2_percent": 0.31688701785699674,
+      "source_line": 11243
+    },
+    "returned": {
+      "absolute_l2": 0.0003680356405954385,
+      "relative_l2_percent": 0.21912020139654426,
+      "source_line": 11241
+    },
+    "absolute_growth": 7.917436505972187e-05
+  },
+  {
+    "microbatch": 2,
+    "layer": 36,
+    "received": {
+      "absolute_l2": 1.3230219752611168e-06,
+      "relative_l2_percent": 0.014441639329544363,
+      "source_line": 22248
+    },
+    "returned": {
+      "absolute_l2": 2.333614242902678e-06,
+      "relative_l2_percent": 0.02025120576506385,
+      "source_line": 22246
+    },
+    "absolute_growth": 1.0105922676415613e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 35,
+    "received": {
+      "absolute_l2": 2.333614242902678e-06,
+      "relative_l2_percent": 0.02025120576506385,
+      "source_line": 22093
+    },
+    "returned": {
+      "absolute_l2": 4.9938466946018336e-06,
+      "relative_l2_percent": 0.03522946513022634,
+      "source_line": 22091
+    },
+    "absolute_growth": 2.6602324516991554e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 34,
+    "received": {
+      "absolute_l2": 4.9938466946018336e-06,
+      "relative_l2_percent": 0.03522946513022634,
+      "source_line": 21938
+    },
+    "returned": {
+      "absolute_l2": 5.091908349048178e-06,
+      "relative_l2_percent": 0.033567496248144466,
+      "source_line": 21936
+    },
+    "absolute_growth": 9.806165444634484e-08
+  },
+  {
+    "microbatch": 2,
+    "layer": 33,
+    "received": {
+      "absolute_l2": 5.091908349048178e-06,
+      "relative_l2_percent": 0.033567496248144466,
+      "source_line": 21783
+    },
+    "returned": {
+      "absolute_l2": 5.9597739894017855e-06,
+      "relative_l2_percent": 0.03069941713857388,
+      "source_line": 21781
+    },
+    "absolute_growth": 8.678656403536071e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 32,
+    "received": {
+      "absolute_l2": 5.9597739894017855e-06,
+      "relative_l2_percent": 0.03069941713857388,
+      "source_line": 21628
+    },
+    "returned": {
+      "absolute_l2": 1.462534083610526e-05,
+      "relative_l2_percent": 0.03853085231016084,
+      "source_line": 21626
+    },
+    "absolute_growth": 8.665566846703474e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 31,
+    "received": {
+      "absolute_l2": 1.462534083610526e-05,
+      "relative_l2_percent": 0.03853085231016084,
+      "source_line": 21473
+    },
+    "returned": {
+      "absolute_l2": 1.6502805717083606e-05,
+      "relative_l2_percent": 0.04020694717409352,
+      "source_line": 21471
+    },
+    "absolute_growth": 1.8774648809783467e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 30,
+    "received": {
+      "absolute_l2": 1.6502805717083606e-05,
+      "relative_l2_percent": 0.04020694717409352,
+      "source_line": 21318
+    },
+    "returned": {
+      "absolute_l2": 2.2911427285533698e-05,
+      "relative_l2_percent": 0.05882330805905193,
+      "source_line": 21316
+    },
+    "absolute_growth": 6.4086215684500915e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 29,
+    "received": {
+      "absolute_l2": 2.2911427285533698e-05,
+      "relative_l2_percent": 0.05882330805905193,
+      "source_line": 21163
+    },
+    "returned": {
+      "absolute_l2": 2.1090226565410475e-05,
+      "relative_l2_percent": 0.058374983107110055,
+      "source_line": 21161
+    },
+    "absolute_growth": -1.8212007201232226e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 28,
+    "received": {
+      "absolute_l2": 2.1090226565410475e-05,
+      "relative_l2_percent": 0.058374983107110055,
+      "source_line": 21008
+    },
+    "returned": {
+      "absolute_l2": 1.9393120716696763e-05,
+      "relative_l2_percent": 0.0569160427630085,
+      "source_line": 21006
+    },
+    "absolute_growth": -1.6971058487137128e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 27,
+    "received": {
+      "absolute_l2": 1.9393120716696763e-05,
+      "relative_l2_percent": 0.0569160427630085,
+      "source_line": 20853
+    },
+    "returned": {
+      "absolute_l2": 2.226501072736245e-05,
+      "relative_l2_percent": 0.05433550324386586,
+      "source_line": 20851
+    },
+    "absolute_growth": 2.871890010665688e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 26,
+    "received": {
+      "absolute_l2": 2.226501072736245e-05,
+      "relative_l2_percent": 0.05433550324386586,
+      "source_line": 20698
+    },
+    "returned": {
+      "absolute_l2": 2.287733268557532e-05,
+      "relative_l2_percent": 0.05910576432520469,
+      "source_line": 20696
+    },
+    "absolute_growth": 6.123219582128707e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 25,
+    "received": {
+      "absolute_l2": 2.287733268557532e-05,
+      "relative_l2_percent": 0.05910576432520469,
+      "source_line": 20543
+    },
+    "returned": {
+      "absolute_l2": 1.974070364120211e-05,
+      "relative_l2_percent": 0.05931729087156996,
+      "source_line": 20541
+    },
+    "absolute_growth": -3.1366290443732125e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 24,
+    "received": {
+      "absolute_l2": 1.974070364120211e-05,
+      "relative_l2_percent": 0.05931729087156996,
+      "source_line": 20388
+    },
+    "returned": {
+      "absolute_l2": 1.7510615628917822e-05,
+      "relative_l2_percent": 0.059390227261733104,
+      "source_line": 20386
+    },
+    "absolute_growth": -2.2300880122842865e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 23,
+    "received": {
+      "absolute_l2": 1.7510615628917822e-05,
+      "relative_l2_percent": 0.059390227261733104,
+      "source_line": 20233
+    },
+    "returned": {
+      "absolute_l2": 1.6229598869542074e-05,
+      "relative_l2_percent": 0.058810613758001284,
+      "source_line": 20231
+    },
+    "absolute_growth": -1.2810167593757476e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 22,
+    "received": {
+      "absolute_l2": 1.6229598869542074e-05,
+      "relative_l2_percent": 0.058810613758001284,
+      "source_line": 20078
+    },
+    "returned": {
+      "absolute_l2": 1.5258415178643926e-05,
+      "relative_l2_percent": 0.05838681598248346,
+      "source_line": 20076
+    },
+    "absolute_growth": -9.71183690898148e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 21,
+    "received": {
+      "absolute_l2": 1.5258415178643926e-05,
+      "relative_l2_percent": 0.05838681598248346,
+      "source_line": 19923
+    },
+    "returned": {
+      "absolute_l2": 1.4336376576505115e-05,
+      "relative_l2_percent": 0.05794470483102196,
+      "source_line": 19921
+    },
+    "absolute_growth": -9.220386021388116e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 20,
+    "received": {
+      "absolute_l2": 1.4336376576505115e-05,
+      "relative_l2_percent": 0.05794470483102196,
+      "source_line": 19768
+    },
+    "returned": {
+      "absolute_l2": 1.3466349648347428e-05,
+      "relative_l2_percent": 0.05696633699588704,
+      "source_line": 19766
+    },
+    "absolute_growth": -8.700269281576866e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 19,
+    "received": {
+      "absolute_l2": 1.3466349648347428e-05,
+      "relative_l2_percent": 0.05696633699588704,
+      "source_line": 19613
+    },
+    "returned": {
+      "absolute_l2": 1.2841200192955805e-05,
+      "relative_l2_percent": 0.05614880702261905,
+      "source_line": 19611
+    },
+    "absolute_growth": -6.251494553916237e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 18,
+    "received": {
+      "absolute_l2": 1.2841200192955805e-05,
+      "relative_l2_percent": 0.05614880702261905,
+      "source_line": 19458
+    },
+    "returned": {
+      "absolute_l2": 1.2427724269211786e-05,
+      "relative_l2_percent": 0.055393592055068296,
+      "source_line": 19456
+    },
+    "absolute_growth": -4.1347592374401887e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 17,
+    "received": {
+      "absolute_l2": 1.2427724269211786e-05,
+      "relative_l2_percent": 0.055393592055068296,
+      "source_line": 19303
+    },
+    "returned": {
+      "absolute_l2": 1.2581338737849545e-05,
+      "relative_l2_percent": 0.05574887697226241,
+      "source_line": 19301
+    },
+    "absolute_growth": 1.5361446863775913e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 16,
+    "received": {
+      "absolute_l2": 1.2581338737849545e-05,
+      "relative_l2_percent": 0.05574887697226241,
+      "source_line": 19148
+    },
+    "returned": {
+      "absolute_l2": 1.5777625136360383e-05,
+      "relative_l2_percent": 0.05572034112520881,
+      "source_line": 19146
+    },
+    "absolute_growth": 3.196286398510838e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 15,
+    "received": {
+      "absolute_l2": 1.5777625136360383e-05,
+      "relative_l2_percent": 0.05572034112520881,
+      "source_line": 18993
+    },
+    "returned": {
+      "absolute_l2": 1.5643400756805205e-05,
+      "relative_l2_percent": 0.05211321776849042,
+      "source_line": 18991
+    },
+    "absolute_growth": -1.3422437955517752e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 14,
+    "received": {
+      "absolute_l2": 1.5643400756805205e-05,
+      "relative_l2_percent": 0.05211321776849042,
+      "source_line": 18838
+    },
+    "returned": {
+      "absolute_l2": 1.6019748397075174e-05,
+      "relative_l2_percent": 0.047940330623379886,
+      "source_line": 18836
+    },
+    "absolute_growth": 3.76347640269969e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 13,
+    "received": {
+      "absolute_l2": 1.6019748397075174e-05,
+      "relative_l2_percent": 0.047940330623379886,
+      "source_line": 18683
+    },
+    "returned": {
+      "absolute_l2": 1.5215602278023165e-05,
+      "relative_l2_percent": 0.04782571199379645,
+      "source_line": 18681
+    },
+    "absolute_growth": -8.041461190520093e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 12,
+    "received": {
+      "absolute_l2": 1.5215602278023165e-05,
+      "relative_l2_percent": 0.04782571199379645,
+      "source_line": 18528
+    },
+    "returned": {
+      "absolute_l2": 1.556855294431862e-05,
+      "relative_l2_percent": 0.046526307350158384,
+      "source_line": 18526
+    },
+    "absolute_growth": 3.529506662954538e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 11,
+    "received": {
+      "absolute_l2": 1.556855294431862e-05,
+      "relative_l2_percent": 0.046526307350158384,
+      "source_line": 18373
+    },
+    "returned": {
+      "absolute_l2": 1.529653983575598e-05,
+      "relative_l2_percent": 0.04490500087046235,
+      "source_line": 18371
+    },
+    "absolute_growth": -2.7201310856263974e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 10,
+    "received": {
+      "absolute_l2": 1.529653983575598e-05,
+      "relative_l2_percent": 0.04490500087046235,
+      "source_line": 18218
+    },
+    "returned": {
+      "absolute_l2": 1.4936157270738444e-05,
+      "relative_l2_percent": 0.04425938168437189,
+      "source_line": 18216
+    },
+    "absolute_growth": -3.603825650175354e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 9,
+    "received": {
+      "absolute_l2": 1.4936157270738444e-05,
+      "relative_l2_percent": 0.04425938168437189,
+      "source_line": 18063
+    },
+    "returned": {
+      "absolute_l2": 1.5206693985034632e-05,
+      "relative_l2_percent": 0.04328975368077398,
+      "source_line": 18061
+    },
+    "absolute_growth": 2.7053671429618813e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 8,
+    "received": {
+      "absolute_l2": 1.5206693985034632e-05,
+      "relative_l2_percent": 0.04328975368077398,
+      "source_line": 17908
+    },
+    "returned": {
+      "absolute_l2": 1.5085536456690023e-05,
+      "relative_l2_percent": 0.043419396687446814,
+      "source_line": 17906
+    },
+    "absolute_growth": -1.211575283446093e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 7,
+    "received": {
+      "absolute_l2": 1.5085536456690023e-05,
+      "relative_l2_percent": 0.043419396687446814,
+      "source_line": 17753
+    },
+    "returned": {
+      "absolute_l2": 1.5026449151791504e-05,
+      "relative_l2_percent": 0.04347843578385182,
+      "source_line": 17751
+    },
+    "absolute_growth": -5.9087304898518676e-08
+  },
+  {
+    "microbatch": 2,
+    "layer": 6,
+    "received": {
+      "absolute_l2": 1.5026449151791504e-05,
+      "relative_l2_percent": 0.04347843578385182,
+      "source_line": 17598
+    },
+    "returned": {
+      "absolute_l2": 1.4858048342462248e-05,
+      "relative_l2_percent": 0.043306428155507504,
+      "source_line": 17596
+    },
+    "absolute_growth": -1.6840080932925592e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 5,
+    "received": {
+      "absolute_l2": 1.4858048342462248e-05,
+      "relative_l2_percent": 0.043306428155507504,
+      "source_line": 17443
+    },
+    "returned": {
+      "absolute_l2": 1.4745281856856086e-05,
+      "relative_l2_percent": 0.04311235617330063,
+      "source_line": 17441
+    },
+    "absolute_growth": -1.1276648560616248e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 4,
+    "received": {
+      "absolute_l2": 1.4745281856856086e-05,
+      "relative_l2_percent": 0.04311235617330063,
+      "source_line": 17288
+    },
+    "returned": {
+      "absolute_l2": 1.712557885104173e-05,
+      "relative_l2_percent": 0.02963838743596206,
+      "source_line": 17286
+    },
+    "absolute_growth": 2.3802969941856457e-06
+  },
+  {
+    "microbatch": 2,
+    "layer": 3,
+    "received": {
+      "absolute_l2": 1.712557885104173e-05,
+      "relative_l2_percent": 0.02963838743596206,
+      "source_line": 17133
+    },
+    "returned": {
+      "absolute_l2": 1.7783836108073743e-05,
+      "relative_l2_percent": 0.03016389347411221,
+      "source_line": 17131
+    },
+    "absolute_growth": 6.582572570320115e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 2,
+    "received": {
+      "absolute_l2": 1.7783836108073743e-05,
+      "relative_l2_percent": 0.03016389347411221,
+      "source_line": 16978
+    },
+    "returned": {
+      "absolute_l2": 1.8466162717109666e-05,
+      "relative_l2_percent": 0.030751663983417596,
+      "source_line": 16976
+    },
+    "absolute_growth": 6.823266090359232e-07
+  },
+  {
+    "microbatch": 2,
+    "layer": 1,
+    "received": {
+      "absolute_l2": 1.8466162717109666e-05,
+      "relative_l2_percent": 0.030751663983417596,
+      "source_line": 16823
+    },
+    "returned": {
+      "absolute_l2": 1.861831115200987e-05,
+      "relative_l2_percent": 0.028950077283432865,
+      "source_line": 16821
+    },
+    "absolute_growth": 1.5214843490020283e-07
+  }
+]

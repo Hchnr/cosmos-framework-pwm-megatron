@@ -1,0 +1,86 @@
+[
+  {
+    "query_gradient_percent": {
+      "observed": 0.17552177219583306,
+      "replayed": 0.1755067330800205,
+      "native_residual": 5.645663356323138e-05,
+      "tp_residual": 2.5764351098698172e-05,
+      "upstream_only": 0.17503828973015284,
+      "activations_only": 0.000509124655415603
+    },
+    "forward": 2,
+    "mask_equal": true,
+    "observed_percent": 0.0006031823921154051,
+    "replayed_percent": 0.0006003703012538209,
+    "native_residual_percent": 1.4827588218368674e-05,
+    "tp_residual_percent": 1.4232760747280899e-05,
+    "single_input_percent": {
+      "query": 0.0005702979796461155,
+      "key": 2.3169923689334596e-05,
+      "value": 5.749217812060869e-05
+    }
+  },
+  {
+    "query_gradient_percent": {
+      "observed": 0.01644519601958239,
+      "replayed": 0.016446737035512263,
+      "native_residual": 2.355408491771233e-05,
+      "tp_residual": 2.8410605285731138e-05,
+      "upstream_only": 0.016417842710196372,
+      "activations_only": 0.0001027195637473387
+    },
+    "forward": 3,
+    "mask_equal": true,
+    "observed_percent": 0.00015017776843888938,
+    "replayed_percent": 0.0001479121151727067,
+    "native_residual_percent": 1.068669082175125e-05,
+    "tp_residual_percent": 1.2535070195546888e-05,
+    "single_input_percent": {
+      "query": 0.00014442213472045732,
+      "key": 1.1539475237397968e-05,
+      "value": 4.7301538656683914e-05
+    }
+  },
+  {
+    "query_gradient_percent": {
+      "observed": 15.50947714747748,
+      "replayed": 15.509524567579685,
+      "native_residual": 2.595298405372659e-05,
+      "tp_residual": 3.2461961383028883e-05,
+      "upstream_only": 15.511435147145281,
+      "activations_only": 0.007522865579157339
+    },
+    "forward": 4,
+    "mask_equal": true,
+    "observed_percent": 0.008737182601102704,
+    "replayed_percent": 0.008738304529407928,
+    "native_residual_percent": 1.2319839198448649e-05,
+    "tp_residual_percent": 1.2409907382328892e-05,
+    "single_input_percent": {
+      "query": 0.008199588934450854,
+      "key": 0.00047723748143649043,
+      "value": 0.0006400309693885048
+    }
+  },
+  {
+    "query_gradient_percent": {
+      "observed": 2.715019796918876,
+      "replayed": 2.7150099417169584,
+      "native_residual": 3.7171329805165e-05,
+      "tp_residual": 4.641886431770899e-05,
+      "upstream_only": 2.713566578329381,
+      "activations_only": 0.00414982131788599
+    },
+    "forward": 5,
+    "mask_equal": true,
+    "observed_percent": 0.0027637310936761443,
+    "replayed_percent": 0.0027629065201710615,
+    "native_residual_percent": 1.4891760219481008e-05,
+    "tp_residual_percent": 1.485954728534226e-05,
+    "single_input_percent": {
+      "query": 0.0025742028236730267,
+      "key": 0.0002938876153913759,
+      "value": 0.0002958556061064834
+    }
+  }
+]

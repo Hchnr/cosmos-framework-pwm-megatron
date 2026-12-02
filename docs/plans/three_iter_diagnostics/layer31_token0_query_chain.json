@@ -1,0 +1,68 @@
+[
+  {
+    "step": 2,
+    "tag": "input_layernorm_moe_gen",
+    "input": 0.010114834929288444,
+    "output": 0.010524770362656732,
+    "replay": 0.010524841601963897,
+    "input_only": 0.010524785946406835,
+    "weight_only": 1.0127371675008943e-05,
+    "native_residual": 3.7412637173620054e-06,
+    "tp_residual": 3.880584064392088e-06
+  },
+  {
+    "step": 2,
+    "tag": "self_attn_q_proj_moe_gen",
+    "input": 0.010524770362656732,
+    "output": 0.008996432791177397,
+    "replay": 0.00899398577942664,
+    "input_only": 0.008981229242552331,
+    "weight_only": 0.00020329893328391657,
+    "native_residual": 3.33505481944974e-05,
+    "tp_residual": 3.198957024483438e-05
+  },
+  {
+    "step": 2,
+    "tag": "self_attn_q_norm_moe_gen",
+    "input": 0.008996432791177397,
+    "output": 0.009070872584538545,
+    "replay": 0.009070918427820426,
+    "input_only": 0.009070964594393854,
+    "weight_only": 1.5006286359913018e-06,
+    "native_residual": 5.342287374302191e-06,
+    "tp_residual": 5.001534067136347e-06
+  },
+  {
+    "step": 3,
+    "tag": "input_layernorm_moe_gen",
+    "input": 0.9617632296089534,
+    "output": 1.6332789478836984,
+    "replay": 1.6332792759188042,
+    "input_only": 1.6332872629339326,
+    "weight_only": 0.00020447838989992606,
+    "native_residual": 3.9497115976356e-06,
+    "tp_residual": 3.623560811153979e-06
+  },
+  {
+    "step": 3,
+    "tag": "self_attn_q_proj_moe_gen",
+    "input": 1.6332789478836984,
+    "output": 1.0729485018336948,
+    "replay": 1.072947358867742,
+    "input_only": 1.0730191743762796,
+    "weight_only": 0.003808887039519186,
+    "native_residual": 2.737335754106192e-05,
+    "tp_residual": 2.7754589655051544e-05
+  },
+  {
+    "step": 3,
+    "tag": "self_attn_q_norm_moe_gen",
+    "input": 1.0729485018336948,
+    "output": 1.288959588579579,
+    "replay": 1.2889599967768148,
+    "input_only": 1.288960412914967,
+    "weight_only": 7.68993443995805e-06,
+    "native_residual": 5.875882339590415e-06,
+    "tp_residual": 5.736227885182857e-06
+  }
+]

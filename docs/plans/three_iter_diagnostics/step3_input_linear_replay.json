@@ -1,0 +1,26 @@
+[
+  {
+    "module": "vae2llm",
+    "shape": [
+      4,
+      192
+    ],
+    "input_exact": true,
+    "observed_percent": 0.0019293656382153603,
+    "replay_percent": 0.0019292614050714614,
+    "native_residual_percent": 1.0113007770416517e-05,
+    "tp_residual_percent": 1.032485040679299e-05
+  },
+  {
+    "module": "time_embedder.mlp.0",
+    "shape": [
+      2,
+      256
+    ],
+    "input_exact": true,
+    "observed_percent": 0.0009171550816717152,
+    "replay_percent": 0.0009171088074606469,
+    "native_residual_percent": 7.19220575387081e-06,
+    "tp_residual_percent": 7.6198627324737595e-06
+  }
+]

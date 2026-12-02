@@ -1,0 +1,24 @@
+[
+  {
+    "step": 2,
+    "input_rms": 1.5976829531480514,
+    "input_percent": 0.020947161831446147,
+    "output_percent": 0.015588930737963618,
+    "replay_percent": 0.015589006625035364,
+    "native_residual": 3.4037025615698727e-06,
+    "tp_residual": 4.689330697371995e-06,
+    "input_only": 0.015588545275695658,
+    "weight_only": 1.5649800390903642e-05
+  },
+  {
+    "step": 3,
+    "input_rms": 0.9384175503026632,
+    "input_percent": 1.8532186729675288,
+    "output_percent": 2.48876206814598,
+    "replay_percent": 2.488762614914591,
+    "native_residual": 8.19419739870868e-06,
+    "tp_residual": 4.222065033314793e-06,
+    "input_only": 2.4887658563114092,
+    "weight_only": 0.0005739233525075685
+  }
+]

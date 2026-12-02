@@ -1,0 +1,266 @@
+[
+  {
+    "microbatch": 1,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "input.0",
+    "kind": "dgrad",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0005267005314297121
+  },
+  {
+    "microbatch": 1,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "input.0",
+    "kind": "value",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0006956484499248095
+  },
+  {
+    "microbatch": 1,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "output",
+    "kind": "dgrad",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0004596160765325209
+  },
+  {
+    "microbatch": 1,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "output",
+    "kind": "value",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0009677312964887298
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2action",
+    "boundary": "input.0",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      1280
+    ],
+    "relative_percent": 5.682704453048376e-05
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2action",
+    "boundary": "input.0",
+    "kind": "value",
+    "shape": [
+      2,
+      1280
+    ],
+    "relative_percent": 8.4591759246597e-05
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2action",
+    "boundary": "output",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      128
+    ],
+    "relative_percent": 5.727948184010647e-05
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2action",
+    "boundary": "output",
+    "kind": "value",
+    "shape": [
+      2,
+      128
+    ],
+    "relative_percent": 4.4985805746758164e-05
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2vae",
+    "boundary": "input.0",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      4096
+    ],
+    "relative_percent": 0.0004596160765325209
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2vae",
+    "boundary": "input.0",
+    "kind": "value",
+    "shape": [
+      2,
+      4096
+    ],
+    "relative_percent": 0.0010222812348284263
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2vae",
+    "boundary": "output",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      192
+    ],
+    "relative_percent": 0.0004822364174963562
+  },
+  {
+    "microbatch": 1,
+    "module": "llm2vae",
+    "boundary": "output",
+    "kind": "value",
+    "shape": [
+      2,
+      192
+    ],
+    "relative_percent": 0.0009948231957107258
+  },
+  {
+    "microbatch": 2,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "input.0",
+    "kind": "dgrad",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0006529680875453682
+  },
+  {
+    "microbatch": 2,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "input.0",
+    "kind": "value",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0020762423565997843
+  },
+  {
+    "microbatch": 2,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "output",
+    "kind": "dgrad",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0009462464429261711
+  },
+  {
+    "microbatch": 2,
+    "module": "language_model.model.norm_moe_gen",
+    "boundary": "output",
+    "kind": "value",
+    "shape": [
+      4,
+      4096
+    ],
+    "relative_percent": 0.0010777863729444115
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2action",
+    "boundary": "input.0",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      1280
+    ],
+    "relative_percent": 5.299299119695397e-05
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2action",
+    "boundary": "input.0",
+    "kind": "value",
+    "shape": [
+      2,
+      1280
+    ],
+    "relative_percent": 0.00010267792802305599
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2action",
+    "boundary": "output",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      128
+    ],
+    "relative_percent": 5.674597981354833e-05
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2action",
+    "boundary": "output",
+    "kind": "value",
+    "shape": [
+      2,
+      128
+    ],
+    "relative_percent": 6.568445419007164e-05
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2vae",
+    "boundary": "input.0",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      4096
+    ],
+    "relative_percent": 0.0009462464429261711
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2vae",
+    "boundary": "input.0",
+    "kind": "value",
+    "shape": [
+      2,
+      4096
+    ],
+    "relative_percent": 0.001292386319321221
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2vae",
+    "boundary": "output",
+    "kind": "dgrad",
+    "shape": [
+      2,
+      192
+    ],
+    "relative_percent": 0.0008315957219034823
+  },
+  {
+    "microbatch": 2,
+    "module": "llm2vae",
+    "boundary": "output",
+    "kind": "value",
+    "shape": [
+      2,
+      192
+    ],
+    "relative_percent": 0.0012582459138090747
+  }
+]

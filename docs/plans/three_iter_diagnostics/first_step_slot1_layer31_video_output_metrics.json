@@ -1,0 +1,55 @@
+{
+  "shape": [
+    12,
+    4096
+  ],
+  "reference_dtype": "torch.float32",
+  "actual_dtype": "torch.float32",
+  "element_count": 49152,
+  "included_element_count": 16384,
+  "masked_element_count": 32768,
+  "finite_pair_count": 16384,
+  "omitted_nonfinite_pair_count": 0,
+  "reference_nan_count": 0,
+  "actual_nan_count": 0,
+  "reference_inf_count": 0,
+  "actual_inf_count": 0,
+  "bitwise_equal_ratio": 0.00732421875,
+  "reference_norm": 109.73524857257478,
+  "actual_norm": 109.73470620980015,
+  "norm_ratio": 0.9999950575336396,
+  "difference_norm": 0.0014654247724795503,
+  "relative_l2": 1.3354184653897907e-05,
+  "cosine_similarity": 0.999999999923047,
+  "cosine_distance": 7.695299952814594e-11,
+  "max_abs_diff": 0.000438690185546875,
+  "mean_abs_diff": 4.447276552355106e-06,
+  "abs_diff_p50": 1.5497207641601562e-06,
+  "abs_diff_p90": 1.2925267219543479e-05,
+  "abs_diff_p99": 3.436267375946046e-05,
+  "max_abs_index": [
+    3,
+    2276
+  ],
+  "reference_at_max_abs": -18.350841522216797,
+  "actual_at_max_abs": -18.35040283203125,
+  "reference_zero_count": 0,
+  "actual_zero_count": 0,
+  "sign_mismatch_count": 0,
+  "sign_mismatch_ratio": 0.0,
+  "provenance": {
+    "reference": {
+      "path": "/opt/cosmos-tp-frozen-reference-20261130/native_first_layer_vjp_v1/capture/slot1.layer31.full_only_seq.pt",
+      "sha256": "94ee6733bb5b989f4a502b185887ce6a064a782b1c2de465828ab22317b41504"
+    },
+    "actual": {
+      "path": "/opt/cosmos-tp-frozen-reference-20261130/tp_layer_first_vjp_v1/state_capture/slot1.layer31.full_only_seq.pt",
+      "sha256": "25792f4f3610190d3477c433b82dc13ea3e4fc6a031d68c07e661477042e8e6d"
+    },
+    "mask": {
+      "path": "/opt/cosmos-tp-frozen-reference-20261130/full_three_iter_capture_20261202/example_slot1_video_mask.pt",
+      "sha256": "913210ae1760392bacc03dc8374a04eae5a3024c25d81dda912e5cec3bb2b78d"
+    },
+    "tensor_key": "value"
+  }
+}
