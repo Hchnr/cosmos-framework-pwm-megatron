@@ -59,6 +59,7 @@ def build_stage(model_config, topology):
             layout=layout,
             input_factory=lambda: FirstStageInputs(network, language_config, mcore),
             output_factory=lambda: LastStageOutputs(network, language_config, mcore),
+            fp32_reference_math=model_config.parallelism.megatron_fp32_reference_math,
         )
         .to(dtype=dtype)
         .to_empty(device="cuda")

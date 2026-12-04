@@ -27,6 +27,13 @@ def test_explicit_pp1_topology_uses_two_data_parallel_ranks_for_tp2():
     assert topology.microbatches(4) == 1
 
 
+def test_single_microbatch_tp4_schedule():
+    topology = helper.diagnostic_topology(4, 1, microbatches=1)
+    assert topology.data_parallel_size(4) == 1
+    assert topology.microbatches(4) == 1
+    assert topology.global_packed_microbatches_per_update == 1
+
+
 def test_native_reference_requires_the_requested_seed():
     helper.validate_reference_seed({"seed": 20261120}, 20261120)
     for reference in ({}, {"seed": 42}, {"seed": True}, {"seed": "20261120"}):
@@ -130,7 +137,7 @@ def test_tp_passes_requested_seed_to_model_parallel_initialization(monkeypatch, 
     monkeypatch.setattr(torch.distributed, "init_process_group", lambda *args, **kwargs: None)
     monkeypatch.setattr(runtime, "initialize", initialize)
     with pytest.raises(StopAfterInitialization):
-        helper.tp(SimpleNamespace(tp=4, seed=20261120, reference_dir=tmp_path), None, None, None, None)
+        helper.tp(SimpleNamespace(tp=4, seed=20261120, reference_dir=tmp_path), None, None, None, [object(), object()])
     assert observed == [(4, 1, 20261120)]
 
 

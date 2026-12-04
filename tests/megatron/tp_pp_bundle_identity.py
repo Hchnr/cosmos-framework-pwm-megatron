@@ -5,6 +5,7 @@
 import hashlib
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -54,7 +55,11 @@ def bundle_identity(root):
             if not path.is_relative_to(root) or not path.is_file():
                 raise ValueError("Canonical shard escapes bundle or is not a file")
             paths.add(relative.as_posix())
-    entries = [(name, _file_digest(root / name)) for name in sorted(paths)]
+    ordered_paths = sorted(paths)
+    # Hash independent shards concurrently, preserving the canonical digest order.
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        digests = workers.map(_file_digest, (root / name for name in ordered_paths))
+        entries = list(zip(ordered_paths, digests, strict=True))
     if _file_digest(manifest_path) != manifest_hash:
         raise ValueError("Canonical manifest changed while hashing")
     payload = json.dumps({"manifest_sha256": manifest_hash, "shards": entries}, separators=(",", ":"))
