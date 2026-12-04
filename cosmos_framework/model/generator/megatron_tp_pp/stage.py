@@ -33,6 +33,7 @@ class PipelineStage(MegatronModule):
         post_process=None,
         input_factory=None,
         output_factory=None,
+        fp32_reference_math=False,
     ):
         super().__init__(config)
         self.model_type = ModelType.encoder_or_decoder
@@ -41,6 +42,7 @@ class PipelineStage(MegatronModule):
         self.post_process = ps.is_pipeline_last_stage()
         self.layout = layout
         self.frozen_und = frozen_und
+        self.fp32_reference_math = fp32_reference_math
         if (
             pre_process is not None
             and input_factory is not None
@@ -60,7 +62,11 @@ class PipelineStage(MegatronModule):
         self.layers = nn.ModuleDict(
             {
                 str(i): parallelize_layer(
-                    layer_factory(i), config, ps.get_tensor_model_parallel_rank(), config.tensor_model_parallel_size
+                    layer_factory(i),
+                    config,
+                    ps.get_tensor_model_parallel_rank(),
+                    config.tensor_model_parallel_size,
+                    fp32_reference_math=fp32_reference_math,
                 )
                 for i in indices
             }

@@ -73,8 +73,9 @@ class ModelParallelDriver:
         self.microbatch_gc_interval = int(os.environ.get("COSMOS_TP_PP_MICROBATCH_GC_INTERVAL", "16"))
         MicrobatchGarbageCollector(self.microbatch_gc_interval)
         self._microbatch_gc_trace_root = Path(gc_trace_root) if gc_trace_root is not None else None
+        fp32_reference_math = getattr(stage, "fp32_reference_math", False)
         for name, parameter in stage.named_parameters():
-            parameter._cosmos_tp_partial_grad = ".q_norm" in name or ".k_norm" in name
+            parameter._cosmos_tp_partial_grad = not fp32_reference_math and (".q_norm" in name or ".k_norm" in name)
         self.microbatches = topology.microbatches(dist.get_world_size())
         self.model = DistributedDataParallel(
             stage.config,

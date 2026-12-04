@@ -1,0 +1,183 @@
+{
+  "scope": "Actual 36-layer TP4/PP1/DP1, cropped prepared inputs with full text, three consecutive FP32 optimizer updates",
+  "continuous_three_step_numerical_gates_passed": true,
+  "gradient_or_state_substitution": false,
+  "production_capacity_and_restart_qualification": false,
+  "rank_workers": 4,
+  "microbatches_per_update": 2,
+  "seed": 42,
+  "limits": {
+    "gradient_relative_l2": 0.0001,
+    "gradient_cosine": 0.999999
+  },
+  "parameter_coverage": {
+    "status": "passed",
+    "bundle_manifest_sha256": "cd7613cffab488ab03184d62b2b1a88d6d1f53d88f7ca145207c32e78a7b33cd",
+    "canonical_trainable_parameters": 811,
+    "tp_parameter_layouts": 3244,
+    "optimizer_intervals": 3244
+  },
+  "frozen_parameters_exact_per_rank": [
+    399,
+    399,
+    399,
+    399
+  ],
+  "native_fp32_norm_calls_per_rank": [
+    3,
+    3,
+    3,
+    3
+  ],
+  "source_unchanged_during_run": true,
+  "native_manifest_sha256": "1fb52fc25ada8929b4c2158f0898800879afd1f1c83807a0c137068a00ca2088",
+  "prepared_input_hashes": [
+    "56c139243f504d173361b22a9aaf7d950cf762de842857314c6229aeb2116f43",
+    "94e5b2b334aa1774b3de85873d3b81bbb2a40da110b81a6e54b20d1e2d39f050"
+  ],
+  "canonical_bundle_identity": {
+    "version": 1,
+    "sha256": "e075b7ca301ac08b76fa4a244fe3ead11a9bf52fff84002e9e4d8ab4699a3758",
+    "shard_count": 3488
+  },
+  "updates": [
+    {
+      "update": 1,
+      "standard_tp4_gradient_relative_l2": 0.00029417292150513244,
+      "fp32_reference_math_gradient_relative_l2": 0.0,
+      "fp32_reference_math_gradient_cosine": 1.0000000000000002,
+      "gradient_shard_checks": 3244,
+      "gradient_maximum_absolute_error": 0.0,
+      "prediction_checks": 32,
+      "prediction_maximum_absolute_error": 0.0,
+      "loss_by_logical_slot": [
+        {
+          "native": 1.2096010446548462,
+          "tp4": 1.2096010446548462
+        },
+        {
+          "native": 1.180045485496521,
+          "tp4": 1.180045485496521
+        }
+      ],
+      "loss_maximum_absolute_error": 0.0,
+      "preclip_norm": {
+        "native": 172.07073974609375,
+        "tp4": 172.07073974609375
+      },
+      "preclip_norm_maximum_absolute_error": 0.0,
+      "optimizer_shard_checks_per_field": {
+        "master": 3244,
+        "exp_avg": 3244,
+        "exp_avg_sq": 3244
+      },
+      "optimizer_maximum_absolute_error": {
+        "master": 0.0,
+        "exp_avg": 0.0,
+        "exp_avg_sq": 0.0
+      },
+      "compute_weight_equals_master": true,
+      "optimizer_step_values": [
+        1201
+      ]
+    },
+    {
+      "update": 2,
+      "standard_tp4_gradient_relative_l2": 0.001437761055215843,
+      "fp32_reference_math_gradient_relative_l2": 0.0,
+      "fp32_reference_math_gradient_cosine": 1.0,
+      "gradient_shard_checks": 3244,
+      "gradient_maximum_absolute_error": 0.0,
+      "prediction_checks": 32,
+      "prediction_maximum_absolute_error": 0.0,
+      "loss_by_logical_slot": [
+        {
+          "native": 0.6382997632026672,
+          "tp4": 0.6382997632026672
+        },
+        {
+          "native": 0.6458638906478882,
+          "tp4": 0.6458638906478882
+        }
+      ],
+      "loss_maximum_absolute_error": 0.0,
+      "preclip_norm": {
+        "native": 7.792957782745361,
+        "tp4": 7.792957782745361
+      },
+      "preclip_norm_maximum_absolute_error": 0.0,
+      "optimizer_shard_checks_per_field": {
+        "master": 3244,
+        "exp_avg": 3244,
+        "exp_avg_sq": 3244
+      },
+      "optimizer_maximum_absolute_error": {
+        "master": 0.0,
+        "exp_avg": 0.0,
+        "exp_avg_sq": 0.0
+      },
+      "compute_weight_equals_master": true,
+      "optimizer_step_values": [
+        1202
+      ]
+    },
+    {
+      "update": 3,
+      "standard_tp4_gradient_relative_l2": 0.10916545788631236,
+      "fp32_reference_math_gradient_relative_l2": 0.0,
+      "fp32_reference_math_gradient_cosine": 1.0,
+      "gradient_shard_checks": 3244,
+      "gradient_maximum_absolute_error": 0.0,
+      "prediction_checks": 32,
+      "prediction_maximum_absolute_error": 0.0,
+      "loss_by_logical_slot": [
+        {
+          "native": 0.8687626123428345,
+          "tp4": 0.8687626123428345
+        },
+        {
+          "native": 0.5592925548553467,
+          "tp4": 0.5592925548553467
+        }
+      ],
+      "loss_maximum_absolute_error": 0.0,
+      "preclip_norm": {
+        "native": 8.022768020629883,
+        "tp4": 8.022768020629883
+      },
+      "preclip_norm_maximum_absolute_error": 0.0,
+      "optimizer_shard_checks_per_field": {
+        "master": 3244,
+        "exp_avg": 3244,
+        "exp_avg_sq": 3244
+      },
+      "optimizer_maximum_absolute_error": {
+        "master": 0.0,
+        "exp_avg": 0.0,
+        "exp_avg_sq": 0.0
+      },
+      "compute_weight_equals_master": true,
+      "optimizer_step_values": [
+        1203
+      ]
+    }
+  ],
+  "rank_reports": [
+    {
+      "name": "tp.rank0.json",
+      "sha256": "f52804b684129d85de4f72ae894ebe97d2ddd2ec2b73f385e2740aebc8cb5e23"
+    },
+    {
+      "name": "tp.rank1.json",
+      "sha256": "3b05df55b6d5adc1c5922d463bc73a40ee431fce62fafbb4656921ec230d88c2"
+    },
+    {
+      "name": "tp.rank2.json",
+      "sha256": "e495660032219879b6e6b76a6a98f0394ca8c501cb6959e07ff7d919c6fa2a83"
+    },
+    {
+      "name": "tp.rank3.json",
+      "sha256": "a2734ced0daa88e34f6658fe6f9662d5a997f853647e6450eff5d1d1d4bb6492"
+    }
+  ]
+}

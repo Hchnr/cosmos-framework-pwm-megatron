@@ -6,7 +6,8 @@
 Keeps the native model, optimizer, clipping and Trainer.training_step. The
 bounded logical loader/noising helpers supply the topology-independent slots.
 Independent unvirtualized native loaders remain the data-continuity oracle.
-Optional snapshots contain numerical state only, not a resumable training job.
+Numerical snapshots support weight comparisons. Training checkpoints also save
+logical data cursors, RNG state and the scaler for resuming a segmented run.
 """
 
 import argparse
@@ -40,8 +41,10 @@ from cosmos_framework.training_backends.megatron_tp_pp.planning import (
     prepare_slot,
 )
 from cosmos_framework.training_backends.megatron_tp_pp.preparation import GenerationPreparation
+from cosmos_framework.training_backends.megatron_tp_pp.rng import LogicalTrainingRNG
 from cosmos_framework.training_backends.megatron_tp_pp.source import CanonicalDCPReader, release_file_cache
 from cosmos_framework.utils import distributed, misc
+from cosmos_framework.utils.generator.rand_state import get_rand_state_dict, set_rand_state_dict
 from cosmos_framework.utils.lazy_config import instantiate
 from cosmos_framework.utils.nvtx import configure_nvtx
 
@@ -101,6 +104,48 @@ def numerical_snapshot(model, optimizer, scheduler, root, iteration):
     dist.barrier()
 
 
+def training_checkpoint(model, optimizer, scheduler, scaler, path, iteration, loader, rng, source_state, *, load):
+    import torch.distributed.checkpoint as dcp
+
+    from cosmos_framework.checkpoint.dcp import ModelWrapper
+
+    rank = dist.get_rank()
+    if load and not (path / ".save_complete").is_file():
+        raise ValueError(f"Incomplete native training checkpoint: {path}")
+    if not load and rank == 0:
+        path.mkdir(parents=True, exist_ok=False)
+    torch.cuda.empty_cache()
+    group = dist.new_group(backend="gloo")
+    try:
+        for name, component in (("model", ModelWrapper(model)), ("optim", optimizer), ("scheduler", scheduler)):
+            state = component.state_dict()
+            if load:
+                dcp.load(state, checkpoint_id=path / name, process_group=group)
+                component.load_state_dict(state)
+            else:
+                dcp.save(state, checkpoint_id=path / name, process_group=group)
+    finally:
+        dist.destroy_process_group(group)
+    rank_path = path / f"rank{rank}.pt"
+    if load:
+        return torch.load(rank_path, map_location="cpu", weights_only=False)
+    torch.save(
+        {
+            "iteration": iteration,
+            "loader": loader.logical_state_dict(),
+            "logical_rng": rng.state_dict(),
+            "physical_rng": get_rand_state_dict(),
+            "scaler": scaler.state_dict(),
+            "source_trainer": source_state,
+        },
+        rank_path,
+    )
+    dist.barrier()
+    if rank == 0:
+        (path / ".save_complete").touch()
+    dist.barrier()
+
+
 def main():
     from omegaconf import OmegaConf
 
@@ -111,6 +156,10 @@ def main():
     parser.add_argument("--job-name", default="tp_pp_native_fsdp_reference")
     parser.add_argument("--updates", type=int, default=3)
     parser.add_argument("--logical-dp", type=int, default=192)
+    parser.add_argument("--reference-microsteps", type=int, default=3)
+    parser.add_argument("--override", action="append", default=[])
+    parser.add_argument("--resume", type=Path)
+    parser.add_argument("--save-training-checkpoint", type=Path)
     parser.add_argument("--save-numerical-state", action="store_true")
     parser.add_argument("--save-final-numerical-state", action="store_true")
     parser.add_argument("--disable-tokenizer-compile", action="store_true")
@@ -121,8 +170,8 @@ def main():
         help="Collect unreachable Python cycles every N local microbatches; zero disables it",
     )
     args = parser.parse_args()
-    if args.updates < 1 or args.logical_dp < 1:
-        parser.error("Updates and logical DP must be positive")
+    if min(args.updates, args.logical_dp, args.reference_microsteps) < 1:
+        parser.error("Updates, logical DP and reference microsteps must be positive")
     if args.microbatch_gc_interval < 0:
         parser.error("Microbatch GC interval must be nonnegative")
     os.environ.setdefault("OUTPUT_ROOT", str(args.output.resolve() / "stock_trainer"))
@@ -134,7 +183,9 @@ def main():
         args.output.mkdir(parents=True, exist_ok=False)
     dist.barrier()
     topology = ModelParallelConfig(
-        global_packed_microbatches_per_update=args.logical_dp * 3, logical_data_parallel_size=args.logical_dp
+        global_packed_microbatches_per_update=args.logical_dp * args.reference_microsteps,
+        logical_data_parallel_size=args.logical_dp,
+        reference_micro_steps_per_update=args.reference_microsteps,
     )
     if topology.global_packed_microbatches_per_update % world:
         raise ValueError("Native DP must divide the logical update")
@@ -147,6 +198,9 @@ def main():
             raise ValueError("COSMOS_TP_PP_PROFILE_SLOTS must be start:end within native local microbatches")
         configure_nvtx("module")
     source_iteration = CanonicalDCPReader(args.bundle / "logical_state/trainer").read("iteration")
+    start_iteration = source_iteration
+    if args.resume:
+        start_iteration = int(args.resume.name.removeprefix("iter_"))
     config = load_experiment_from_toml(
         str(args.toml),
         extra_overrides=[
@@ -154,13 +208,14 @@ def main():
             f"model.config.parallelism.data_parallel_shard_degree={world}",
             "model.config.parallelism.data_parallel_replicate_degree=1",
             f"trainer.grad_accum_iter={microbatches}",
-            f"trainer.max_iter={source_iteration + args.updates}",
+            f"trainer.max_iter={start_iteration + args.updates}",
             f"job.name={args.job_name}",
             "job.wandb_mode=disabled",
             "trainer.cudnn.deterministic=true",
             "trainer.cudnn.benchmark=false",
             "checkpoint.dcp_async_mode_enabled=false",
             *(["trainer.callbacks.compile_tokenizer.enabled=false"] if args.disable_tokenizer_compile else []),
+            *args.override,
         ],
     )
     config.validate()
@@ -187,7 +242,15 @@ def main():
     iteration = trainer.checkpointer.load(model, optimizer, scheduler, scaler)
     if iteration != source_iteration:
         raise ValueError("Native reference must start from the specified original source iteration")
-    bundle = CanonicalBundle(args.bundle, topology)
+    bundle_manifest = json.loads((args.bundle / "manifest.json").read_text())
+    bundle_topology = ModelParallelConfig(
+        tensor_model_parallel_size=bundle_manifest["tp"],
+        pipeline_model_parallel_size=bundle_manifest["pp"],
+        global_packed_microbatches_per_update=topology.global_packed_microbatches_per_update,
+        logical_data_parallel_size=topology.logical_data_parallel_size,
+        reference_micro_steps_per_update=topology.reference_micro_steps_per_update,
+    )
+    bundle = CanonicalBundle(args.bundle, bundle_topology)
     saved_contract, changed = bundle.validate_action128_extension(
         {
             "version": 1,
@@ -197,6 +260,20 @@ def main():
     )
     logical_ranks = tuple(range(rank, args.logical_dp, world))
     states, rng, source_state = import_logical_state(template, bundle, topology, logical_ranks, saved_contract, changed)
+    resumed = None
+    if args.resume:
+        resumed = training_checkpoint(
+            model, optimizer, scheduler, scaler, args.resume, None, None, None, None, load=True
+        )
+        states = resumed["loader"]
+        if tuple(sorted(states)) != logical_ranks:
+            raise ValueError("Native checkpoint changed logical DP ownership")
+        iteration = resumed["iteration"]
+        if iteration != start_iteration or scheduler.state_dict()["last_epoch"] != iteration:
+            raise ValueError("Restored scheduler, checkpoint path and trainer disagree on iteration")
+        rng = LogicalTrainingRNG(resumed["logical_rng"])
+        source_state = resumed["source_trainer"]
+        scaler.load_state_dict(resumed["scaler"])
     loader = LogicalDataLoader(template, states)
     preparation = SimpleNamespace(
         config=model.config,
@@ -236,6 +313,8 @@ def main():
         native_sample_level_loss(config.model.config) or os.environ.get("COSMOS_TP_PP_VERIFY_RAW_REPLAY", "0") == "1"
     )
     trace_prepared = os.environ.get("COSMOS_TP_PP_TRACE_PREPARED", "0") == "1"
+    if resumed is not None:
+        set_rand_state_dict(resumed["physical_rng"])
     try:
         for update_index in range(args.updates):
             started = time.monotonic()
@@ -352,6 +431,19 @@ def main():
             iteration += 1
             if args.save_numerical_state or (args.save_final_numerical_state and update_index == args.updates - 1):
                 numerical_snapshot(model, optimizer, scheduler, args.output, iteration)
+        if args.save_training_checkpoint:
+            training_checkpoint(
+                model,
+                optimizer,
+                scheduler,
+                scaler,
+                args.save_training_checkpoint,
+                iteration,
+                loader,
+                rng,
+                source_state,
+                load=False,
+            )
     finally:
         grad_clip._total_norm_by_mesh = original_norm
         loader.close()

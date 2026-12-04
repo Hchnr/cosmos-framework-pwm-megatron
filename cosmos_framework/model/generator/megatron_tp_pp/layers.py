@@ -8,6 +8,7 @@ Canonical parameter names, bias, freezing and norm implementations are retained.
 """
 
 from dataclasses import replace
+from functools import partial
 
 import torch
 from torch import nn
@@ -16,7 +17,7 @@ from torch import nn
 class TensorParallelLinear(nn.Module):
     """Tensor-only forward with unchanged ``weight``/``bias`` checkpoint keys."""
 
-    def __init__(self, source, config, *, column, tp_rank, tp_size):
+    def __init__(self, source, config, *, column, tp_rank, tp_size, fp32_reference_math=False):
         super().__init__()
         from megatron.core.tensor_parallel.layers import ColumnParallelLinear, RowParallelLinear
 
@@ -24,6 +25,8 @@ class TensorParallelLinear(nn.Module):
         self.axis = 0 if column else 1
         if source.weight.shape[self.axis] % tp_size:
             raise ValueError("Projection dimension is not divisible by TP")
+        if fp32_reference_math and (source.bias is not None or tp_size < 2 or config.params_dtype != torch.float32):
+            raise ValueError("FP32 reference arithmetic requires bias-free, FP32 tensor-parallel projections")
         kind = ColumnParallelLinear if column else RowParallelLinear
         kwargs = {"gather_output": False} if column else {"input_is_parallel": True}
         impl = kind(
@@ -73,6 +76,7 @@ class TensorParallelLinear(nn.Module):
         self.__dict__["_eager_linear"] = NonePreservingLinear
         self.__dict__["_reduce"] = ReduceFromTensorParallel
         self.column, self.tp_size = column, tp_size
+        self.fp32_reference_math = fp32_reference_math
         self.weight = impl.weight
         self.bias = impl.bias
         for key in ("weight", "bias"):
@@ -98,6 +102,12 @@ class TensorParallelLinear(nn.Module):
         return self
 
     def forward(self, x):
+        if self.fp32_reference_math:
+            from .fp32_linear import fp32_reference_linear
+
+            if torch.compiler.is_compiling():
+                raise ValueError("FP32 reference arithmetic requires eager execution")
+            return fp32_reference_linear(x, self.weight, column=self.column, group=self._impl.tp_group)
         if torch.compiler.is_compiling():
             return self._traceable_linear(x, self.weight, self.bias)
         output = self._eager_linear.apply(
@@ -121,7 +131,7 @@ class TensorParallelLinear(nn.Module):
         return output
 
 
-def parallelize_layer(layer, config, tp_rank, tp_size):
+def parallelize_layer(layer, config, tp_rank, tp_size, *, fp32_reference_math=False):
     """Replace only projections, then update head counts to rank-local values."""
     if getattr(layer, "_cosmos_tensor_parallel", False):
         raise ValueError("Layer is already tensor parallel")
@@ -155,15 +165,31 @@ def parallelize_layer(layer, config, tp_rank, tp_size):
                     column=leaf in columns,
                     tp_rank=tp_rank,
                     tp_size=tp_size,
+                    fp32_reference_math=fp32_reference_math,
                 ),
             )
     attn.num_attention_heads //= tp_size
     attn.num_key_value_heads //= tp_size
     block.shape = replace(block.shape, q_heads=block.shape.q_heads // tp_size, kv_heads=block.shape.kv_heads // tp_size)
+    if fp32_reference_math:
+        from megatron.core import parallel_state as ps
+
+        from cosmos_framework.model.generator.mot.small_action_tower import attend
+
+        from .fp32_attention import FP32ReferenceQKNorm, fp32_reference_attention
+
+        group = ps.get_tensor_model_parallel_group()
+        for parent, names in (
+            (attn, ("q_norm", "k_norm", "q_norm_moe_gen", "k_norm_moe_gen")),
+            (block, ("q_norm", "k_norm")),
+        ):
+            for name in names:
+                setattr(parent, name, FP32ReferenceQKNorm(getattr(parent, name), group))
+        layer._cosmos_fp32_reference_attention = partial(fp32_reference_attention, group=group, attend=attend)
     # Q/K RMSNorm weights are shared across heads, so their local head partials
     # need SUM. Residual norms already see full dgrad from ColumnParallelLinear.
     for name, param in layer.named_parameters():
-        param._cosmos_tp_partial_grad = ".q_norm" in name or ".k_norm" in name
+        param._cosmos_tp_partial_grad = not fp32_reference_math and (".q_norm" in name or ".k_norm" in name)
     layer._cosmos_tensor_parallel = True
     layer.small_action_enabled = True
     return layer

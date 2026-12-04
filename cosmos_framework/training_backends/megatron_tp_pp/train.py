@@ -74,6 +74,15 @@ def _validate(config, topology):
     dp = topology.data_parallel_size(dist.get_world_size())
     if topology.logical_data_parallel_size % dp:
         raise ValueError("Native logical streams currently require physical DP to divide logical DP")
+    if getattr(parallel, "megatron_fp32_reference_math", False):
+        if (
+            model.precision != "float32"
+            or model.compile.enabled
+            or model.action_tower_attention_backend not in ("auto", "sdpa")
+        ):
+            raise ValueError("FP32 reference arithmetic requires eager float32 and dense SDPA")
+        if topology.tensor_model_parallel_size < 2 or dp != 1 or not topology.use_distributed_optimizer:
+            raise ValueError("FP32 reference arithmetic requires TP > 1, physical DP=1 and the distributed optimizer")
 
 
 def _latest(directory):
@@ -198,7 +207,7 @@ def run(config, args=None, *, initialized_callback=None):
     overrides = bundle.optimizer_overrides(stage, optimizer_config)
     from .native_fp32_norm import agree_requested
 
-    norm_flag = os.environ.get("COSMOS_TP_PP_NATIVE_FP32_NORM", "0")
+    norm_flag = os.environ.get("COSMOS_TP_PP_NATIVE_FP32_NORM", "1" if stage.fp32_reference_math else "0")
     norm_enabled = agree_requested(
         norm_flag, dtype=stage.config.params_dtype, dp_size=dp_size, optimizer_config=optimizer_config, device="cuda"
     )
@@ -342,6 +351,8 @@ def run(config, args=None, *, initialized_callback=None):
     }
     if norm_enabled:
         initialized["native_fp32_norm_enabled"] = True
+    if stage.fp32_reference_math:
+        initialized["fp32_reference_math"] = True
     (root / f"initialization.rank{dist.get_rank()}.json").write_text(json.dumps(initialized, indent=2) + "\n")
     log.info(json.dumps(initialized), rank0_only=False)
     if restarted is not None:

@@ -1,0 +1,66 @@
+{
+  "scope": "Fixed recorded native operands for decoder layers 0 and 32, both microbatch inputs replayed independently",
+  "shared_fixture_trajectory_verification": true,
+  "four_rank_nccl_projections": {
+    "equal_value_counts": {
+      "rank_0": {
+        "output": 84,
+        "input_gradient": 56,
+        "weight_gradient": 56
+      },
+      "rank_1": {
+        "output": 84,
+        "input_gradient": 56,
+        "weight_gradient": 56
+      },
+      "rank_2": {
+        "output": 84,
+        "input_gradient": 56,
+        "weight_gradient": 56
+      },
+      "rank_3": {
+        "output": 84,
+        "input_gradient": 56,
+        "weight_gradient": 56
+      }
+    },
+    "operator_sha256": "a4c68afe4d042786d3c4bca3ca9ebf4070b255573444a3402429658570c0d5b2"
+  },
+  "single_gpu_attention_and_qk_norm_operators": {
+    "equal_value_counts": {
+      "attention.y": 48,
+      "attention.query": 32,
+      "attention.key": 32,
+      "attention.value": 32,
+      "norm.y": 64,
+      "norm.dx": 64,
+      "norm.dw": 64
+    },
+    "qk_norm_shared_weight_gradient_uses_fixture_to_simulate_gathered_head_values": true
+  },
+  "unsharded_native_single_microbatch": {
+    "microbatches": 1,
+    "source_prepared_index": 1,
+    "loss": 1.180045485496521,
+    "preclip_norm": 327.7373046875,
+    "previous_dual_microbatch_loss_at_same_slot": 1.180045485496521,
+    "native_forward_matches_previous_slot": {
+      "preds_vision": [
+        true,
+        true
+      ],
+      "preds_action": [
+        true,
+        true
+      ]
+    }
+  },
+  "whole_model_tp4_single_microbatch_gate_verified": false,
+  "artifacts_sha256": {
+    "distributed.rank0.jsonl": "5aa80cef4a9d75054eb75b30df0e89938738ccc533ea078988abae56b0f6e0e8",
+    "distributed.rank1.jsonl": "34899a8ffe624de21f7f2487bfe515a7ea9045cd45da844038550d2f670a43ff",
+    "distributed.rank2.jsonl": "c058d33e3bedecfefa1c744421df3c47309b122ec378490f29ea3633e7f2af93",
+    "distributed.rank3.jsonl": "f621beda1301a930d2a0c3d6c89c7fb61ddffc82985180ef458f238fd6944e5a",
+    "operator_attention.jsonl": "880ee7044bba1ef11edeac92258ac9db44686e4a4607e9c2ce7c3e7b7412dfdb"
+  }
+}

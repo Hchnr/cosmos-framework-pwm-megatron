@@ -100,7 +100,7 @@ def distributed_bundle_identity(path):
     return identity
 
 
-def diagnostic_topology(tp, pp=None):
+def diagnostic_topology(tp, pp=None, *, microbatches=2):
     """Use the historical pipeline size unless the diagnostic requests one."""
     from cosmos_framework.training_backends.megatron_tp_pp.config import ModelParallelConfig
 
@@ -109,8 +109,8 @@ def diagnostic_topology(tp, pp=None):
     return ModelParallelConfig(
         tensor_model_parallel_size=tp,
         pipeline_model_parallel_size=pp,
-        global_packed_microbatches_per_update=2,
-        logical_data_parallel_size=2,
+        global_packed_microbatches_per_update=microbatches,
+        logical_data_parallel_size=microbatches,
         reference_micro_steps_per_update=1,
     )
 
@@ -441,6 +441,8 @@ def native(args, config, instance, network, inputs):
         "seed": args.seed,
         "updates": args.updates,
         "training_acceptance": False,
+        "microbatches_per_update": len(inputs),
+        "prepared_microbatch_index": getattr(args, "microbatch_index", None),
         "rng_state_evidence": "recorded" if args.record_rng else "not_recorded",
         "rng_trace": rng_trace,
         "arithmetic_settings": arithmetic_settings(),
@@ -534,8 +536,15 @@ def tp(args, config, language, network, inputs):
     dist.init_process_group("nccl", timeout=datetime.timedelta(hours=2))
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
-    topology = diagnostic_topology(args.tp, getattr(args, "pp", None))
+    topology = diagnostic_topology(args.tp, getattr(args, "pp", None), microbatches=len(inputs))
     replace_first_gradient = getattr(args, "replace_first_gradient_with_native", False)
+    head_capture = getattr(args, "fixed_loss_head_gradients", None)
+    if head_capture is not None:
+        from tools.replay_tp4_loss_head_gradients import capture_identity, replay_loss_head_gradients
+
+        head_capture_sha256 = capture_identity(head_capture)
+        if dist.get_world_size() != 4:
+            raise ValueError("Fixed output gradients require TP4/PP1/DP1")
     if replace_first_gradient and (
         topology.tensor_model_parallel_size != 4
         or topology.pipeline_model_parallel_size != 1
@@ -656,6 +665,8 @@ def tp(args, config, language, network, inputs):
     validate_bundle_identity(reference, initial_bundle_identity)
     if reference.get("updates", 3) != args.updates:
         raise ValueError("Native reference and TP diagnostic must cover the same updates")
+    if reference.get("prepared_microbatch_index") != getattr(args, "microbatch_index", None):
+        raise ValueError("Native reference and TP diagnostic must select the same prepared microbatch")
     fingerprint_version = reference.get("fingerprint_version", 1)
     if type(fingerprint_version) is not int or fingerprint_version not in (1, 2, 3):
         raise ValueError("Unsupported reference fingerprint version")
@@ -787,7 +798,12 @@ def tp(args, config, language, network, inputs):
                 from tools.tp_pp_activation_offload import saved_tensor_cpu_offload
 
                 save_context = saved_tensor_cpu_offload()
-            with save_context:
+            replay_context = nullcontext()
+            if head_capture is not None:
+                replay_context = replay_loss_head_gradients(
+                    stage.output_adapter, head_capture, driver.microbatches, dist.get_rank()
+                )
+            with save_context, replay_context as applied_head_gradients:
                 driver.forward_backward(batches(), loss_fn, metadata=metadata)
         metadata.drain()
         if args.record_rng:
@@ -859,6 +875,16 @@ def tp(args, config, language, network, inputs):
         observation_path = args.output.with_name(
             f"{args.output.stem}.update{update}.observation.rank{dist.get_rank()}.json"
         )
+        fixed_head_observation = {}
+        if head_capture is not None:
+            fixed_head_observation = {
+                "scope": "first backward with fixed native output gradients; no optimizer update",
+                "passed": False,
+                "continuous_trajectory": False,
+                "fixed_head_capture_verification_sha256": head_capture_sha256,
+                "applied_head_gradients": applied_head_gradients,
+                "pointwise_gates_passed": failures.item() == 0,
+            }
         observation_path.write_text(
             json.dumps(
                 {
@@ -869,6 +895,8 @@ def tp(args, config, language, network, inputs):
                     "objective": args.objective,
                     "runtime_constants_sha256": reference["runtime_constants_sha256"],
                     "update": update,
+                    "microbatches_per_dp_replica": driver.microbatches,
+                    "prepared_microbatch_index": getattr(args, "microbatch_index", None),
                     "replay_native_state": args.replay_native_state,
                     "replace_first_gradient_with_native": replace_first_gradient,
                     "continuous_trajectory": not (args.replay_native_state or replace_first_gradient),
@@ -878,11 +906,16 @@ def tp(args, config, language, network, inputs):
                     "output_errors": [item for item in output_errors if item["update"] == update],
                     "loss_checks": [item for item in loss_checks if item["update"] == update],
                     "production_capacity_576_slot_acceptance": False,
+                    **fixed_head_observation,
                 },
                 indent=2,
             )
             + "\n"
         )
+        if head_capture is not None:
+            ps.destroy_model_parallel()
+            dist.destroy_process_group()
+            return
         if failures.item():
             gate_failures.append(f"update{update}.gradient_or_output")
         if not args.observe_all_updates:
@@ -1044,6 +1077,7 @@ def tp(args, config, language, network, inputs):
                 "fingerprint_profile": "full" if fingerprint_version == 3 else None,
                 "legacy_fingerprint_ambiguous": fingerprint_version in (1, 2),
                 "prepared_input_hashes": input_hashes,
+                "prepared_microbatch_index": getattr(args, "microbatch_index", None),
                 "reference_prediction_counts": reference_prediction_counts,
                 "microbatches_per_dp_replica": driver.microbatches,
                 "consumed_slots": consumed_slots,
@@ -1094,6 +1128,9 @@ def main():
         "--updates", type=int, default=3, help="Updates to observe; fewer than three are diagnostic only"
     )
     parser.add_argument(
+        "--microbatch-index", type=int, choices=(0, 1), help="Use one prepared microbatch per optimizer update"
+    )
+    parser.add_argument(
         "--record-rng", action="store_true", help="Record host and CUDA RNG state identities at observed boundaries"
     )
     parser.add_argument("--native-device", choices=("cpu", "cuda"), default="cpu")
@@ -1117,6 +1154,11 @@ def main():
         "--replace-first-gradient-with-native",
         action="store_true",
         help="Diagnostic only: use native pre-clip gradients for the first TP4 update",
+    )
+    parser.add_argument(
+        "--fixed-loss-head-gradients",
+        type=Path,
+        help="Verified capture directory. Replay native video/action head gradients for the first TP4 backward only",
     )
     parser.add_argument(
         "--native-linear-autograd",
@@ -1156,6 +1198,18 @@ def main():
         parser.error("Native-state replay is a TP/PP diagnostic only")
     if args.replace_first_gradient_with_native and (args.mode != "tp" or args.replay_native_state):
         parser.error("First-gradient replacement requires TP mode without native-state replay")
+    if args.fixed_loss_head_gradients is not None and not (
+        args.mode == "tp"
+        and args.tp == 4
+        and args.pp in (None, 1)
+        and args.objective == "native_rf"
+        and args.retain_full_text
+        and args.deterministic
+        and args.attention_backend == "sdpa"
+        and args.microbatch_index is None
+        and not (args.replay_native_state or args.replace_first_gradient_with_native or args.native_linear_autograd)
+    ):
+        parser.error("Fixed output gradients require standard deterministic TP4/PP1 with the native RF objective")
     if args.native_adam_arithmetic and args.mode != "tp":
         parser.error("Native Adam arithmetic candidate applies only to TP/PP")
     if args.native_linear_autograd and args.mode != "tp":
@@ -1199,6 +1253,10 @@ def main():
                 batch["weight"] = 1.0
     else:
         inputs = [real_crop(args.prepared_dir / f"rank{rank}.micro0.pt") for rank in (0, 1)]
+    if args.microbatch_index is not None:
+        # Select after fixing the text padding so the accumulation count is the
+        # only change to the forward shape and training schedule.
+        inputs = [inputs[args.microbatch_index]]
     if args.mode == "native":
         native(args, config, instance, network, inputs)
     else:

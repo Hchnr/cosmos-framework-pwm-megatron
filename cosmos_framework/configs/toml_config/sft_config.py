@@ -168,6 +168,7 @@ class ParallelismConfig(BaseModel):
     backend: Literal["pytorch", "megatron", "megatron_tp_pp"] = "pytorch"
     megatron: MegatronModelParallelConfig = Field(default_factory=MegatronModelParallelConfig)
     megatron_fuse_projections: bool = False
+    megatron_fp32_reference_math: bool = False
     megatron_sharding_strategy: Literal["optim_grads_params", "optim_grads", "optim", "no_shard"] = "optim_grads_params"
 
     data_parallel_shard_degree: int = Field(
@@ -205,6 +206,8 @@ class ParallelismConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_model_parallel_backend(self):
+        if self.megatron_fp32_reference_math and self.backend != "megatron_tp_pp":
+            raise ValueError("megatron_fp32_reference_math requires the megatron_tp_pp backend")
         if self.backend == "megatron_tp_pp" and (
             self.data_parallel_shard_degree not in (-1, 1)
             or self.data_parallel_replicate_degree != 1
@@ -1167,6 +1170,12 @@ class SFTExperimentConfig(BaseModel):
             raise ValueError("megatron_tp_pp requires synchronous full-state loading and a canonical import path")
         if self.model.precision not in ("float32", "bfloat16"):
             raise ValueError("megatron_tp_pp supports FP32 and BF16")
+        if self.model.parallelism.megatron_fp32_reference_math and (
+            self.model.precision != "float32"
+            or self.model.compile.enabled
+            or self.model.action_tower_attention_backend not in ("auto", "sdpa")
+        ):
+            raise ValueError("FP32 reference arithmetic requires eager float32 and dense SDPA")
         return self
 
     @model_validator(mode="after")

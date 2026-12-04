@@ -1,0 +1,152 @@
+{
+  "scope": "Standard deterministic FP32 TP4/PP1/DP1, change only the two terminal head gradients in each first-step microbatch. Backward ends before clipping.",
+  "training_acceptance": false,
+  "optimizer_executed": false,
+  "capture_verification_sha256": "2198615fefb23f3deadf0ffca825bf85e6d24bf40d10234c2ca4f474e7bea04f",
+  "ranks": [
+    {
+      "rank": 0,
+      "head_gradients_replayed": [
+        {
+          "module": "llm2action",
+          "slot": 0,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 0,
+          "elements": 384
+        },
+        {
+          "module": "llm2action",
+          "slot": 1,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 1,
+          "elements": 384
+        }
+      ],
+      "gradients_compared": 811,
+      "raw_forward_and_loss_match_baseline": true,
+      "baseline_relative_l2": 0.00029417292150513244,
+      "fixed_head_relative_l2": 0.00031077977315344097,
+      "baseline_failed_shards": 586,
+      "fixed_head_failed_shards": 590,
+      "video_input_projection_relative_l2": {
+        "baseline": 0.0003020455749534151,
+        "fixed_head": 0.00031934869287325536
+      },
+      "report_sha256": "c1d564e9ff99b69c9783b8f0f9ddef54922a4f5784a6ea06b80c77f13a1aeb55"
+    },
+    {
+      "rank": 1,
+      "head_gradients_replayed": [
+        {
+          "module": "llm2action",
+          "slot": 0,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 0,
+          "elements": 384
+        },
+        {
+          "module": "llm2action",
+          "slot": 1,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 1,
+          "elements": 384
+        }
+      ],
+      "gradients_compared": 811,
+      "raw_forward_and_loss_match_baseline": true,
+      "baseline_relative_l2": 0.00029417292150513244,
+      "fixed_head_relative_l2": 0.00031077977315344097,
+      "baseline_failed_shards": 592,
+      "fixed_head_failed_shards": 600,
+      "video_input_projection_relative_l2": {
+        "baseline": 0.0003020455749534151,
+        "fixed_head": 0.00031934869287325536
+      },
+      "report_sha256": "9562e56c584605365d3b09466e5d5a225b3fa40668467dde8f8242591470146a"
+    },
+    {
+      "rank": 2,
+      "head_gradients_replayed": [
+        {
+          "module": "llm2action",
+          "slot": 0,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 0,
+          "elements": 384
+        },
+        {
+          "module": "llm2action",
+          "slot": 1,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 1,
+          "elements": 384
+        }
+      ],
+      "gradients_compared": 811,
+      "raw_forward_and_loss_match_baseline": true,
+      "baseline_relative_l2": 0.00029417292150513244,
+      "fixed_head_relative_l2": 0.00031077977315344097,
+      "baseline_failed_shards": 592,
+      "fixed_head_failed_shards": 594,
+      "video_input_projection_relative_l2": {
+        "baseline": 0.0003020455749534151,
+        "fixed_head": 0.00031934869287325536
+      },
+      "report_sha256": "45a3460ece1313dcab2b20da36b391dbf52919343244e382a6185052fbd4841c"
+    },
+    {
+      "rank": 3,
+      "head_gradients_replayed": [
+        {
+          "module": "llm2action",
+          "slot": 0,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 0,
+          "elements": 384
+        },
+        {
+          "module": "llm2action",
+          "slot": 1,
+          "elements": 256
+        },
+        {
+          "module": "llm2vae",
+          "slot": 1,
+          "elements": 384
+        }
+      ],
+      "gradients_compared": 811,
+      "raw_forward_and_loss_match_baseline": true,
+      "baseline_relative_l2": 0.00029417292150513244,
+      "fixed_head_relative_l2": 0.00031077977315344097,
+      "baseline_failed_shards": 589,
+      "fixed_head_failed_shards": 591,
+      "video_input_projection_relative_l2": {
+        "baseline": 0.0003020455749534151,
+        "fixed_head": 0.00031934869287325536
+      },
+      "report_sha256": "dc06f95c2bef01ae9bc8688eabf4aad9bfe97741e32138669b9b31ac001dacf9"
+    }
+  ]
+}

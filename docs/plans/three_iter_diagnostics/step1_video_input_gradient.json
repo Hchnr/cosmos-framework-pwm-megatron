@@ -1,0 +1,81 @@
+{
+  "parameter": "net.vae2llm.weight",
+  "measured_relative_l2": 0.0003020455749534151,
+  "numerical_error_against_fp64": {
+    "native": 3.812955615538355e-08,
+    "tp": 3.8220991486515425e-08
+  },
+  "error_reconstruction_residual": 0.0001777671581544857,
+  "slots": [
+    {
+      "slot": 0,
+      "forward_inputs_match": true,
+      "forward_outputs_match": true,
+      "native_unused_calls": 0,
+      "tp_unused_calls": 1,
+      "error_norm": 0.0002851149890998126,
+      "alignment_with_total_error": 0.0007385832060542226,
+      "rows": [
+        {
+          "projection_row": 0,
+          "output_gradient_delta_l2": 3.0155242636187355e-05,
+          "weight_gradient_error_l2": 0.0001445153665379594,
+          "alignment_with_total_weight_gradient_error": 1.4845792219488536e-05
+        },
+        {
+          "projection_row": 1,
+          "output_gradient_delta_l2": 5.539338132561864e-06,
+          "weight_gradient_error_l2": 6.581486808944036e-05,
+          "alignment_with_total_weight_gradient_error": 4.265775386681284e-05
+        },
+        {
+          "projection_row": 2,
+          "output_gradient_delta_l2": 3.302295218265164e-05,
+          "weight_gradient_error_l2": 0.00017244243696140505,
+          "alignment_with_total_weight_gradient_error": 0.0007276824238395755
+        },
+        {
+          "projection_row": 3,
+          "output_gradient_delta_l2": 2.9282758857818647e-05,
+          "weight_gradient_error_l2": 0.00019225462409750379,
+          "alignment_with_total_weight_gradient_error": -4.66027638716543e-05
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "forward_inputs_match": true,
+      "forward_outputs_match": true,
+      "native_unused_calls": 0,
+      "tp_unused_calls": 1,
+      "error_norm": 0.023541037549648727,
+      "alignment_with_total_error": 0.9992593119308573,
+      "rows": [
+        {
+          "projection_row": 0,
+          "output_gradient_delta_l2": 5.525952927618708e-06,
+          "weight_gradient_error_l2": 3.577691664456366e-05,
+          "alignment_with_total_weight_gradient_error": 0.00032869461241111784
+        },
+        {
+          "projection_row": 1,
+          "output_gradient_delta_l2": 1.5408394934928848e-06,
+          "weight_gradient_error_l2": 1.1940784725496578e-05,
+          "alignment_with_total_weight_gradient_error": -2.063362593231741e-06
+        },
+        {
+          "projection_row": 2,
+          "output_gradient_delta_l2": 0.0018023264041661467,
+          "weight_gradient_error_l2": 0.012167865000582461,
+          "alignment_with_total_weight_gradient_error": 0.25570696876199894
+        },
+        {
+          "projection_row": 3,
+          "output_gradient_delta_l2": 0.0017843107453193513,
+          "weight_gradient_error_l2": 0.020475131060291033,
+          "alignment_with_total_weight_gradient_error": 0.7432257119190404
+        }
+      ]
+    }
+  ]
+}

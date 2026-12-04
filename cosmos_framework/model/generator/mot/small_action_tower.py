@@ -373,17 +373,18 @@ def small_layer_forward(layer, pack, *, memory_value=None, gen_only=False):
         vs.append(value.view(-1, s.kv_heads, s.head_dim))
     rope = pack["_small_rope"]
     masks = pack["_small_masks"]
+    attend_local = getattr(layer, "_cosmos_fp32_reference_attention", attend)
     yu = (
         None
         if cached
-        else attend(rotate(qs[0], rope[0]), rotate(ks[0], rope[0]), vs[0], masks[(False, 0)], frozen_und=True)
+        else attend_local(rotate(qs[0], rope[0]), rotate(ks[0], rope[0]), vs[0], masks[(False, 0)], frozen_und=True)
     )
     vk = [rotate(ks[i], rope[i]) for i in (0, 1)]
     vv = vs[:2]
     if active:
         vk.append(rotate(block.adapt(ks[2], "action_to_video", "k"), rope[2]))
         vv.append(block.adapt(vs[2], "action_to_video", "v"))
-    yv = attend(rotate(qs[1], rope[1]), torch.cat(vk), torch.cat(vv), masks[(active, 1)])
+    yv = attend_local(rotate(qs[1], rope[1]), torch.cat(vk), torch.cat(vv), masks[(active, 1)])
     if active:
         ar = pack["_small_action_rope"]
         ak = [
@@ -393,7 +394,7 @@ def small_layer_forward(layer, pack, *, memory_value=None, gen_only=False):
         av = [block.adapt(vs[i], direction, "v") for i, direction in enumerate(("und_to_action", "video_to_action"))]
         ak.append(rotate(ks[2], ar[2]))
         av.append(vs[2])
-        ya = attend(rotate(qs[2], ar[2]), torch.cat(ak), torch.cat(av), masks[(True, 2)])
+        ya = attend_local(rotate(qs[2], ar[2]), torch.cat(ak), torch.cat(av), masks[(True, 2)])
         a = a + block.o_proj(ya)
         a = a + block.mlp(block.post_attention_layernorm(a))
     if cached:

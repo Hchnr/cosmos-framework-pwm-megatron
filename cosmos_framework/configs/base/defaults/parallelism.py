@@ -27,6 +27,7 @@ PRECISION_TO_TORCH_DTYPE: dict[str, torch.dtype] = {
 class ParallelismConfig:
     backend: str = "pytorch"
     megatron_fuse_projections: bool = False
+    megatron_fp32_reference_math: bool = False
     megatron_sharding_strategy: str = "optim_grads_params"
     megatron: dict = attrs.field(factory=lambda: asdict(ModelParallelConfig()))
 
