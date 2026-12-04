@@ -1,0 +1,305 @@
+{
+  "scope": "First update, second microbatch, zero-based model layer 32 and the two video projection rows contributing most of the vae2llm weight gradient difference.",
+  "normalization_and_residual_backprop": {
+    "microbatch": 2,
+    "video_rows_zero_based": [
+      2,
+      3
+    ],
+    "layers": [
+      {
+        "layer_index": 31,
+        "native_y_error": [
+          3.549836473935664e-08,
+          8.071299077480947e-08
+        ],
+        "tp_y_error": [
+          7.912814101116723e-08,
+          3.349660298010754e-08
+        ],
+        "native_dx_error": [
+          4.871619586044877e-08,
+          8.7058478901446e-08
+        ],
+        "tp_dx_error": [
+          6.99660935834152e-08,
+          5.2822369019208355e-08
+        ],
+        "activation_delta": [
+          2.6164371719801796e-06,
+          4.698228600349075e-06
+        ],
+        "upstream_delta": [
+          0.0001942902083403161,
+          0.00030564237171086826
+        ],
+        "reconstruction_relative_to_delta": [
+          0.0005092694400390809,
+          0.00030880980799645236
+        ],
+        "native_tp_dx_error": [
+          0.0001651069422066827,
+          0.0003085966954593223
+        ],
+        "input_contribution": [
+          0.0016267116192089856,
+          0.005898168439405192
+        ],
+        "upstream_contribution": [
+          0.9422790626925581,
+          0.9802684105026197
+        ],
+        "residual_contribution": [
+          0.05628073459794027,
+          0.013626284889388609
+        ]
+      },
+      {
+        "layer_index": 32,
+        "native_y_error": [
+          6.086222124947632e-08,
+          5.0268394467764294e-08
+        ],
+        "tp_y_error": [
+          5.656118466263782e-08,
+          3.575712787118647e-08
+        ],
+        "native_dx_error": [
+          6.638276806803579e-08,
+          5.7802339542474e-08
+        ],
+        "tp_dx_error": [
+          7.135909743984279e-08,
+          5.049736788086499e-08
+        ],
+        "activation_delta": [
+          3.708385002365991e-06,
+          2.236382848610087e-05
+        ],
+        "upstream_delta": [
+          5.571213762251232e-05,
+          0.0002903850785466895
+        ],
+        "reconstruction_relative_to_delta": [
+          0.001278403398874496,
+          0.0002808058407069816
+        ],
+        "native_tp_dx_error": [
+          5.639758003310377e-05,
+          0.0002791375334256252
+        ],
+        "input_contribution": [
+          0.005211757146946949,
+          0.019618643371163418
+        ],
+        "upstream_contribution": [
+          0.9840915792421607,
+          0.9791294487952122
+        ],
+        "residual_contribution": [
+          0.010594847690642806,
+          0.00130120763587516
+        ]
+      }
+    ]
+  },
+  "qkv_projection_backprop": {
+    "layer_index": 32,
+    "microbatch": 2,
+    "video_rows_zero_based": [
+      2,
+      3
+    ],
+    "branches": {
+      "q": {
+        "contribution": [
+          0.020004863090133072,
+          1.0114487433465678
+        ],
+        "delta_l2": [
+          9.344664617289617e-07,
+          0.00012020707795356133
+        ],
+        "output_gradient_diff": [
+          3.707870345973101e-05,
+          0.00022050233553793798
+        ],
+        "norm": {
+          "native_residual_l2": [
+            6.308171354411057e-08,
+            7.104179245860183e-08
+          ],
+          "tp_residual_l2": [
+            5.102875424180382e-08,
+            6.135274103492693e-08
+          ],
+          "error_reconstruction_residual": [
+            0.002473098098847938,
+            0.0003757973746875757
+          ],
+          "input_effect": [
+            0.0019341139601814347,
+            0.0016784383467534844
+          ],
+          "upstream_effect": [
+            0.9976512518003461,
+            0.9983837086197329
+          ],
+          "upstream_difference": [
+            2.9557251447819497e-05,
+            5.447145725660996e-05
+          ]
+        }
+      },
+      "k": {
+        "contribution": [
+          0.9835138838626852,
+          -0.011399203657772231
+        ],
+        "delta_l2": [
+          6.146801069464163e-06,
+          6.453577492229744e-06
+        ],
+        "output_gradient_diff": [
+          6.02348910247816e-05,
+          8.336130107998217e-05
+        ],
+        "norm": {
+          "native_residual_l2": [
+            7.968780614691316e-08,
+            3.411028396544072e-08
+          ],
+          "tp_residual_l2": [
+            5.0994211657046995e-08,
+            4.8281119949351624e-08
+          ],
+          "error_reconstruction_residual": [
+            0.0013664100686553177,
+            0.0007162234614289715
+          ],
+          "input_effect": [
+            -0.010079967047248943,
+            -0.02965841774965286
+          ],
+          "upstream_effect": [
+            1.0108708601726595,
+            1.0297588262763597
+          ],
+          "upstream_difference": [
+            5.9970906273239536e-05,
+            7.6061878208856e-05
+          ]
+        }
+      },
+      "v": {
+        "contribution": [
+          -0.0037044069158707373,
+          -4.2649055364211036e-05
+        ],
+        "delta_l2": [
+          3.5803435723940927e-07,
+          1.8640613759856864e-06
+        ],
+        "output_gradient_diff": [
+          4.52805375546279e-05,
+          0.00023399594556970047
+        ]
+      }
+    },
+    "native_vs_fp64_merge": [
+      2.1779310047735382e-07,
+      2.3512097124218602e-07
+    ],
+    "tp_vs_fp64_merge": [
+      1.694062635280773e-07,
+      1.6026963681596078e-07
+    ],
+    "reconstruction_residual": [
+      0.004941229170803465,
+      0.0009772460774839077
+    ]
+  },
+  "video_attention_query_backprop": {
+    "microbatch": 2,
+    "layer_index": 32,
+    "video_row": 3,
+    "mask_matches": true,
+    "native_y_oracle_residual": 5.792601306887506e-07,
+    "tp_y_oracle_residual": 7.149803669645456e-07,
+    "native_dq_oracle_residual": 4.431904274139426e-07,
+    "tp_dq_oracle_residual": 6.260317094753823e-07,
+    "cross_framework_query_gradient_error": 5.4470796031112275e-05,
+    "cross_framework_error_reconstruction_residual": 0.014761763157900261,
+    "separate_substitutions": {
+      "query": {
+        "fraction_of_delta_norm": 0.6849833040429915,
+        "signed_projection_on_delta": 0.48600755380498456
+      },
+      "key": {
+        "fraction_of_delta_norm": 0.08157199841516335,
+        "signed_projection_on_delta": 0.016343709471722548
+      },
+      "value": {
+        "fraction_of_delta_norm": 0.013053671183769282,
+        "signed_projection_on_delta": -0.0019024928572469733
+      },
+      "output_dgrad": {
+        "fraction_of_delta_norm": 0.6671810997363377,
+        "signed_projection_on_delta": 0.5042444831207583
+      }
+    },
+    "sum_of_substitutions_vs_joint": 0.00011978748489359228
+  },
+  "video_query_forward": {
+    "layer_index": 32,
+    "microbatch": 2,
+    "video_rows_zero_based": [
+      2,
+      3
+    ],
+    "residual_input_delta": [
+      3.708385002365991e-06,
+      2.236382848610087e-05
+    ],
+    "input_norm_native_residual": [
+      6.086222124947632e-08,
+      5.0268394467764294e-08
+    ],
+    "input_norm_tp_residual": [
+      5.656118466263782e-08,
+      3.575712787118647e-08
+    ],
+    "query_projection_prescribed_cross_framework_delta": [
+      3.2624623939195326e-06,
+      1.2764139061666426e-05
+    ],
+    "query_projection_native_residual": [
+      3.095775553092057e-07,
+      3.0758834741799975e-07
+    ],
+    "query_projection_tp_residual": [
+      3.2026648693301744e-07,
+      3.0246988082185285e-07
+    ],
+    "query_projection_diff_reconstruction_residual": [
+      0.12733877998059498,
+      0.03286329048766598
+    ],
+    "query_norm_cross_framework_delta": [
+      3.7630608365451795e-06,
+      1.4257111088538507e-05
+    ],
+    "all_three_ops_native_residual": [
+      4.0767343660344265e-07,
+      3.178274339817399e-07
+    ],
+    "all_three_ops_tp_residual": [
+      3.8081958826537667e-07,
+      3.087982747290953e-07
+    ],
+    "query_norm_diff_reconstruction_from_residual_input": [
+      0.1334772178909751,
+      0.0314678454971132
+    ]
+  }
+}

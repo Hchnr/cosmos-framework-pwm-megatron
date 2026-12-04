@@ -1,0 +1,159 @@
+{
+  "scope": "Only first pre-clip gradient substituted; existing TP4 optimizer, same prepared inputs, no optimizer reset in substitution.",
+  "loss_each_step": [
+    {
+      "step": 1,
+      "native_mean_loss": 1.1948232650756836,
+      "standard_tp4": {
+        "mean_loss": 1.194821536540985,
+        "mean_loss_absolute_delta": 1.7285346984863281e-06,
+        "mean_loss_relative_l2": 1.446686509219284e-06,
+        "microbatches": [
+          {
+            "native_loss": 1.2096010446548462,
+            "actual_loss": 1.2096033096313477,
+            "relative_delta": 1.8724987974122855e-06,
+            "loss_gate_passed": true
+          },
+          {
+            "native_loss": 1.180045485496521,
+            "actual_loss": 1.1800397634506226,
+            "relative_delta": 4.849004524626326e-06,
+            "loss_gate_passed": true
+          }
+        ]
+      },
+      "first_gradient_replaced": {
+        "mean_loss": 1.194821536540985,
+        "mean_loss_absolute_delta": 1.7285346984863281e-06,
+        "mean_loss_relative_l2": 1.446686509219284e-06,
+        "microbatches": [
+          {
+            "native_loss": 1.2096010446548462,
+            "actual_loss": 1.2096033096313477,
+            "relative_delta": 1.8724987974122855e-06,
+            "loss_gate_passed": true
+          },
+          {
+            "native_loss": 1.180045485496521,
+            "actual_loss": 1.1800397634506226,
+            "relative_delta": 4.849004524626326e-06,
+            "loss_gate_passed": true
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "native_mean_loss": 0.6420818269252777,
+      "standard_tp4": {
+        "mean_loss": 0.6421245038509369,
+        "mean_loss_absolute_delta": 4.267692565917969e-05,
+        "mean_loss_relative_l2": 6.646649051499509e-05,
+        "microbatches": [
+          {
+            "native_loss": 0.6382997632026672,
+            "actual_loss": 0.638350784778595,
+            "relative_delta": 7.993356549551854e-05,
+            "loss_gate_passed": true
+          },
+          {
+            "native_loss": 0.6458638906478882,
+            "actual_loss": 0.6458982229232788,
+            "relative_delta": 5.3157137111636816e-05,
+            "loss_gate_passed": true
+          }
+        ]
+      },
+      "first_gradient_replaced": {
+        "mean_loss": 0.642081618309021,
+        "mean_loss_absolute_delta": 2.086162567138672e-07,
+        "mean_loss_relative_l2": 3.2490602905374695e-07,
+        "microbatches": [
+          {
+            "native_loss": 0.6382997632026672,
+            "actual_loss": 0.6382994651794434,
+            "relative_delta": 4.6690166761401015e-07,
+            "loss_gate_passed": true
+          },
+          {
+            "native_loss": 0.6458638906478882,
+            "actual_loss": 0.6458637714385986,
+            "relative_delta": 1.8457339274873894e-07,
+            "loss_gate_passed": true
+          }
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "native_mean_loss": 0.7140275835990906,
+      "standard_tp4": {
+        "mean_loss": 0.7135714888572693,
+        "mean_loss_absolute_delta": 0.00045609474182128906,
+        "mean_loss_relative_l2": 0.000638763476786599,
+        "microbatches": [
+          {
+            "native_loss": 0.8687626123428345,
+            "actual_loss": 0.8682393431663513,
+            "relative_delta": 0.0006023154876244372,
+            "loss_gate_passed": false
+          },
+          {
+            "native_loss": 0.5592925548553467,
+            "actual_loss": 0.5589036345481873,
+            "relative_delta": 0.0006953790172658614,
+            "loss_gate_passed": false
+          }
+        ]
+      },
+      "first_gradient_replaced": {
+        "mean_loss": 0.7140308022499084,
+        "mean_loss_absolute_delta": 3.2186508178710938e-06,
+        "mean_loss_relative_l2": 4.507740165509193e-06,
+        "microbatches": [
+          {
+            "native_loss": 0.8687626123428345,
+            "actual_loss": 0.868769645690918,
+            "relative_delta": 8.095822706422554e-06,
+            "loss_gate_passed": true
+          },
+          {
+            "native_loss": 0.5592925548553467,
+            "actual_loss": 0.5592919588088989,
+            "relative_delta": 1.0657149689898259e-06,
+            "loss_gate_passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "first_step": {
+    "full_model_pre_clip_gradient_relative_l2": 0.00029417292150513244,
+    "full_model_post_clip_gradient_relative_l2_fp32_recomputed_from_saved_tensors": 6.0504497399238675e-05,
+    "recomputed_parameter_count": 811,
+    "clipping_parameters": {
+      "max_norm": 1.0,
+      "native_measured_grad_norm": 172.07073974609375,
+      "tp4_measured_grad_norm": 172.12030029296875,
+      "native_coefficient": 0.005811563227325678,
+      "tp4_coefficient": 0.005809890106320381
+    },
+    "standard_post_step_master_absolute_l2_error": 0.0006659102965638435,
+    "replacement_post_step_master_absolute_l2_error": 5.995930315803235e-06,
+    "video_mlp_fraction_of_master_squared_error": 0.6414135928625633,
+    "largest_master_error_parameters": [
+      "net.language_model.model.layers.14.mlp_moe_gen.gate_proj.weight",
+      "net.language_model.model.layers.15.mlp_moe_gen.gate_proj.weight",
+      "net.language_model.model.layers.16.mlp_moe_gen.gate_proj.weight",
+      "net.language_model.model.layers.14.mlp_moe_gen.up_proj.weight",
+      "net.language_model.model.layers.13.mlp_moe_gen.gate_proj.weight"
+    ]
+  },
+  "third_step_gradient_relative_l2": {
+    "standard": 0.10916545788631236,
+    "first_gradient_substituted": 0.002413862307375543,
+    "only_measured_at_native_prior_state": 5.6339246435513994e-05
+  },
+  "lower_bound_on_substitution_effect_on_third_gradient_vector_as_fraction_of_native_norm": 0.10675159557893682
+}

@@ -1,0 +1,144 @@
+{
+  "scope": "Standard TP4/PP1/DP1 and unsharded GPU native, one selected prepared microbatch, same padding and checkpoint",
+  "seed": 42,
+  "prepared_microbatch_index": 1,
+  "microbatches_per_update": 1,
+  "post_step_gate_verified": true,
+  "native_manifest_sha256": "50bba98684e3aca3fee6ad7779ba67b55068097d26c36afa1a4aac371b6e1dc5",
+  "runtime_constants_sha256": "66cb3cbaec64f46d6096636f7b9509ec2d5ddb2aead764035ff74d71802d6136",
+  "ranks": [
+    {
+      "rank": 0,
+      "report_sha256": "38f53417aed4694d7e13c8ce47a0ab362dd51b73734cc7c8a40422a6b370425c",
+      "gradient_relative_l2": 0.00030872509424305806,
+      "gradient_cosine": 0.9999999998733502,
+      "gradient_relative_l2_after_unit_normalization": 1.5915388889822288e-05,
+      "failed_gradient_shards": 690,
+      "gradient_shards_checked": 811,
+      "output_failures": 0,
+      "loss": {
+        "update": 0,
+        "index": 0,
+        "actual": 1.1800397634506226,
+        "reference": 1.180045485496521,
+        "passed": true
+      },
+      "video_input_projection_gradient_relative_l2": 0.00030919328291328116,
+      "final_report_sha256": "e5da515e408c553d8f824a0fb7bb3521d5081d43b0ac105e968fcfdd51b6f1f6",
+      "grad_norm": {
+        "update": 0,
+        "actual": 327.83837890625,
+        "reference": 327.7373046875,
+        "passed": false
+      },
+      "post_step_state_failures": {
+        "master": 0,
+        "exp_avg": 137,
+        "exp_avg_sq": 3,
+        "compute_parameter_checks": 0,
+        "step_checks": 0,
+        "gradient_usage_checks": 0
+      }
+    },
+    {
+      "rank": 1,
+      "report_sha256": "3e00253524cb3104118ae4a4338c691a55a0f7f582a258e2ebaeb37a1188089e",
+      "gradient_relative_l2": 0.00030872509424305806,
+      "gradient_cosine": 0.9999999998733502,
+      "gradient_relative_l2_after_unit_normalization": 1.5915388889822288e-05,
+      "failed_gradient_shards": 689,
+      "gradient_shards_checked": 811,
+      "output_failures": 0,
+      "loss": {
+        "update": 0,
+        "index": 0,
+        "actual": 1.1800397634506226,
+        "reference": 1.180045485496521,
+        "passed": true
+      },
+      "video_input_projection_gradient_relative_l2": 0.00030919328291328116,
+      "final_report_sha256": "a03b5021979676bfa9efc132fd4b7a7c8e2721eb5e6c8fbab993f379eb354fac",
+      "grad_norm": {
+        "update": 0,
+        "actual": 327.83837890625,
+        "reference": 327.7373046875,
+        "passed": false
+      },
+      "post_step_state_failures": {
+        "master": 0,
+        "exp_avg": 138,
+        "exp_avg_sq": 2,
+        "compute_parameter_checks": 0,
+        "step_checks": 0,
+        "gradient_usage_checks": 0
+      }
+    },
+    {
+      "rank": 2,
+      "report_sha256": "4140897f94bdc5c46d3c2b4a11de5c77ed2824c3533589ff358571bfc38e8774",
+      "gradient_relative_l2": 0.00030872509424305806,
+      "gradient_cosine": 0.9999999998733502,
+      "gradient_relative_l2_after_unit_normalization": 1.5915388889822288e-05,
+      "failed_gradient_shards": 689,
+      "gradient_shards_checked": 811,
+      "output_failures": 0,
+      "loss": {
+        "update": 0,
+        "index": 0,
+        "actual": 1.1800397634506226,
+        "reference": 1.180045485496521,
+        "passed": true
+      },
+      "video_input_projection_gradient_relative_l2": 0.00030919328291328116,
+      "final_report_sha256": "4cb3ddd61204b79903a7c0957c1b417dae90ffbb95ef9c0d5d6bae3c1d6fe01e",
+      "grad_norm": {
+        "update": 0,
+        "actual": 327.83837890625,
+        "reference": 327.7373046875,
+        "passed": false
+      },
+      "post_step_state_failures": {
+        "master": 0,
+        "exp_avg": 126,
+        "exp_avg_sq": 4,
+        "compute_parameter_checks": 0,
+        "step_checks": 0,
+        "gradient_usage_checks": 0
+      }
+    },
+    {
+      "rank": 3,
+      "report_sha256": "cc50429b5aaea34bc8fed8e1b4836775dfbd4c1ad99c1c75dfb8367e360bc6f4",
+      "gradient_relative_l2": 0.00030872509424305806,
+      "gradient_cosine": 0.9999999998733502,
+      "gradient_relative_l2_after_unit_normalization": 1.5915388889822288e-05,
+      "failed_gradient_shards": 683,
+      "gradient_shards_checked": 811,
+      "output_failures": 0,
+      "loss": {
+        "update": 0,
+        "index": 0,
+        "actual": 1.1800397634506226,
+        "reference": 1.180045485496521,
+        "passed": true
+      },
+      "video_input_projection_gradient_relative_l2": 0.00030919328291328116,
+      "final_report_sha256": "296bc719533cfa979a35ebd3a943689541d6a525b0d9dbf615cd9f995629c4f7",
+      "grad_norm": {
+        "update": 0,
+        "actual": 327.83837890625,
+        "reference": 327.7373046875,
+        "passed": false
+      },
+      "post_step_state_failures": {
+        "master": 0,
+        "exp_avg": 134,
+        "exp_avg_sq": 2,
+        "compute_parameter_checks": 0,
+        "step_checks": 0,
+        "gradient_usage_checks": 0
+      }
+    }
+  ],
+  "single_step_gates_passed": false
+}

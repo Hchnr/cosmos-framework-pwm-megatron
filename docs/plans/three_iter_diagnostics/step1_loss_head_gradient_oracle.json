@@ -1,0 +1,144 @@
+[
+  {
+    "microbatch": 1,
+    "vision": {
+      "mask_counts": [
+        {
+          "elements": 384,
+          "active": 192,
+          "denominator": 192.0
+        },
+        {
+          "elements": 384,
+          "active": 192,
+          "denominator": 192.0
+        }
+      ],
+      "native_vs_oracle": {
+        "relative_l2": 4.844989935175506e-08,
+        "max_absolute": 6.208817166994396e-10
+      },
+      "tp_vs_oracle": {
+        "relative_l2": 4.4782257286088994e-08,
+        "max_absolute": 4.656612873077393e-10
+      },
+      "measured_cross_framework": {
+        "relative_l2": 4.822364174963562e-06,
+        "max_absolute": 6.007030606269836e-08
+      },
+      "predicted_cross_framework": {
+        "relative_l2": 4.820517444226358e-06,
+        "max_absolute": 6.022552649209006e-08
+      },
+      "cross_framework_delta_residual": {
+        "relative_l2": 0.010754137897089955,
+        "max_absolute": 6.208817158320779e-10
+      }
+    },
+    "action": {
+      "mask_counts": [
+        {
+          "elements": 256,
+          "active": 7,
+          "denominator": 7.0
+        },
+        {
+          "elements": 256,
+          "active": 7,
+          "denominator": 7.0
+        }
+      ],
+      "native_vs_oracle": {
+        "relative_l2": 4.938004404019395e-08,
+        "max_absolute": 4.257474636726322e-09
+      },
+      "tp_vs_oracle": {
+        "relative_l2": 6.546725907604662e-08,
+        "max_absolute": 7.450580596923828e-09
+      },
+      "measured_cross_framework": {
+        "relative_l2": 5.727948184010647e-07,
+        "max_absolute": 5.21540641784668e-08
+      },
+      "predicted_cross_framework": {
+        "relative_l2": 5.489696266793468e-07,
+        "max_absolute": 5.1089695522754663e-08
+      },
+      "cross_framework_delta_residual": {
+        "relative_l2": 0.06561540230072574,
+        "max_absolute": 3.1931059740752943e-09
+      }
+    }
+  },
+  {
+    "microbatch": 2,
+    "vision": {
+      "mask_counts": [
+        {
+          "elements": 384,
+          "active": 192,
+          "denominator": 192.0
+        },
+        {
+          "elements": 384,
+          "active": 192,
+          "denominator": 192.0
+        }
+      ],
+      "native_vs_oracle": {
+        "relative_l2": 4.795687704020252e-08,
+        "max_absolute": 6.208817166994396e-10
+      },
+      "tp_vs_oracle": {
+        "relative_l2": 4.695663518001017e-08,
+        "max_absolute": 6.208817175668013e-10
+      },
+      "measured_cross_framework": {
+        "relative_l2": 8.315957219034823e-06,
+        "max_absolute": 8.242204785346985e-08
+      },
+      "predicted_cross_framework": {
+        "relative_l2": 8.309227358004955e-06,
+        "max_absolute": 8.257726828286155e-08
+      },
+      "cross_framework_delta_residual": {
+        "relative_l2": 0.005977004749477963,
+        "max_absolute": 6.208817175668013e-10
+      }
+    },
+    "action": {
+      "mask_counts": [
+        {
+          "elements": 256,
+          "active": 8,
+          "denominator": 8.0
+        },
+        {
+          "elements": 256,
+          "active": 8,
+          "denominator": 8.0
+        }
+      ],
+      "native_vs_oracle": {
+        "relative_l2": 1.2409730545575026e-08,
+        "max_absolute": 1.862645149230957e-09
+      },
+      "tp_vs_oracle": {
+        "relative_l2": 1.6238872758635368e-08,
+        "max_absolute": 1.862645149230957e-09
+      },
+      "measured_cross_framework": {
+        "relative_l2": 5.674597981354833e-07,
+        "max_absolute": 4.470348358154297e-08
+      },
+      "predicted_cross_framework": {
+        "relative_l2": 5.57392362968108e-07,
+        "max_absolute": 4.330649971961975e-08
+      },
+      "cross_framework_delta_residual": {
+        "relative_l2": 0.026573978377289982,
+        "max_absolute": 1.862645149230957e-09
+      }
+    }
+  }
+]
