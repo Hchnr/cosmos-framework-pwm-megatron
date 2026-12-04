@@ -299,9 +299,11 @@ class JointCosmosDataLoaderStateCallback(Callback):
             raise ValueError("Action128 extend requires the bound catalog dataloader")
         saved = state.get("__fingerprints__")
         current = self._outer.dataset_fingerprints_for_action128(old_spec)
-        if not saved or any(current.get(name) != fingerprint for name, fingerprint in saved.items()):
+        mismatched = [name for name, fingerprint in (saved or {}).items() if current.get(name) != fingerprint]
+        if not saved or mismatched:
             raise ValueError(
-                "Action128 extend requires every old dataset unchanged and present; append new catalogs last"
+                "Action128 extend requires every old dataset unchanged and present; append new catalogs last. "
+                f"Mismatched datasets: {mismatched}"
             )
         if set(current) != set(self._outer._names):
             raise ValueError("Action128 extend requires fingerprints for all data streams")
